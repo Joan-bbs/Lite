@@ -1,0 +1,48 @@
+name: Check Lite HTTPS installer
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['install-lite.sh', '.github/workflows/check-lite-https.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate Caddy and test local TLS proxy
+        shell: sh
+        run: |
+          set -e
+          sh -n install-lite.sh
+          LITE_INSTALLER_LIBRARY_ONLY=1
+          . ./install-lite.sh
+          for bad in localhost 127.0.0.1 'https://example.com' '*.example.com' 'a..com' 'a.com {' ; do
+            if valid_lite_domain "$bad"; then exit 1; fi
+          done
+          if lite_caddy_config lite.example.com 443; then exit 1; fi
+          export XDG_DATA_HOME="$RUNNER_TEMP/data" XDG_CONFIG_HOME="$RUNNER_TEMP/config"
+          LITE_CADDY_DIR=$(mktemp -d)
+          cd "$LITE_CADDY_DIR"
+          lite_caddy_binary "$PWD"
+          lite_caddy_config lite.example.com 27777 > Caddyfile
+          ./caddy validate --config Caddyfile --adapter caddyfile
+          lite_caddy_unit > lite-caddy.service
+          systemd-analyze verify "$PWD/lite-caddy.service"
+          sed -i -e '1a\    skip_install_trust\n    auto_https disable_redirects' -e 's/^lite.example.com {/https:\/\/localhost:8443 {\n    tls internal/' Caddyfile
+          mkdir www
+          echo lite-ok > www/index.html
+          python3 -m http.server 27777 -b 127.0.0.1 -d www &
+          backend=$!
+          ./caddy run --config Caddyfile --adapter caddyfile &
+          proxy=$!
+          trap 'kill "$proxy" "$backend" || true' EXIT
+          for i in 1 2 3 4 5; do
+            sleep 1
+            if curl -fsS --cacert "$XDG_DATA_HOME/caddy/pki/authorities/local/root.crt" https://localhost:8443/ | grep -qx lite-ok; then exit 0; fi
+          done
+          exit 1

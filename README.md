@@ -77,6 +77,16 @@ wget -O install-lite.sh https://raw.githubusercontent.com/Joan-bbs/lite/main/ins
 
 安装脚本会按环境选择 systemd 或 procd；满足运行时检查与回退条件后，可使用后台“立即更新”。官方 Linux 包提供 `amd64`、`arm64`、`386`、`riscv64` 和 `loong64`，软路由也需匹配其中一种架构。安装完成后访问 `http://<服务器或路由器 IP>:27777`。正式环境可在后台启用内置 HTTPS，也可以使用反向代理或 Cloudflare Tunnel 接入。详细步骤见[Linux 脚本安装手册](https://github.com/Joan-bbs/Lite-document/blob/main/install/linux.md)。
 
+### Caddy 自动 HTTPS（可选）
+
+使用上方脚本全新安装时，启动成功后输入公网域名即可启用 HTTPS，留空跳过。已经安装的服务器重新运行脚本，选 **9** 配置或更换域名，无需重装。选 **10** 停用专用反代，保留配置与证书。升级 Lite 不会更换 Caddy。
+
+- 适用于 systemd Linux 的 amd64、arm64、riscv64。需有 curl、ss（iproute2）、tar、sha256sum 和 install。脚本从 Caddy 官方发布页下载 2.11.9 并校验 SHA-256。
+- 先将域名的 A 记录和已有的 AAAA 记录指向本机，允许公网 TCP 80、443 到达服务器。输入如 `lite.example.com`，不要带协议、路径或端口。已有反代占用端口时请直接使用原反代。
+- 使用 Lite 的 HTTP 监听端口，关闭 Lite 内置 HTTPS。Caddy 代理到本机原端口并自动申请、续期证书。仅本机检查通过后显示成功，请另从外网访问验证。
+- 原 HTTP 端口仍然开放。请在安装前用防火墙限制管理端口的公网访问，已用旧地址的 Agent 切换到 HTTPS 并确认在线后再关闭相应旧入口。
+- 独立服务 `lite-caddy.service`，配置 `/opt/lite-caddy/Caddyfile`，状态及证书存于 `/var/lib/lite-caddy`。查看日志用 `journalctl -u lite-caddy -n 50 --no-pager`。不修改系统 Caddyfile。卸载 Lite 会停用专用反代，但保留其文件。
+
 ### Docker
 
 ```bash

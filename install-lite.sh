@@ -569,6 +569,173 @@ ask_listen_port() {
     done
 }
 
+# Separate from any system Caddy installation. Never edit /etc/caddy.
+LITE_CADDY_DIR=/opt/lite-caddy
+LITE_CADDY_UNIT=/etc/systemd/system/lite-caddy.service
+
+valid_lite_domain() (
+    export LC_ALL=C
+    case "$1" in
+        ''|*[!a-z0-9.-]*|.*|*.|*..*|localhost|*.localhost|*.local|*.internal|*.home.arpa|*.invalid|*.test|*.example) return 1 ;;
+    esac
+    [ "${#1}" -le 253 ] && printf '%s\n' "$1" | awk -F'[.]' '
+        NF < 2 || $NF !~ /^[a-z]/ {exit 1}
+        {for (i=1;i<=NF;i++) if (length($i)>63 || $i ~ /^-|-$/) exit 1}
+    '
+)
+
+lite_caddy_config() {
+    valid_lite_domain "$1" || return 1
+    case "$2" in ''|*[!0-9]*|0*|80|443) return 1 ;; esac
+    [ "$2" -le 65535 ] || return 1
+    cat <<EOF
+{
+    admin off
+    servers {
+        protocols h1 h2
+    }
+}
+$1 {
+    reverse_proxy 127.0.0.1:$2
+}
+EOF
+}
+
+lite_caddy_unit() {
+    cat <<EOF
+# Managed by Joan-bbs/Lite
+[Unit]
+Description=Lite HTTPS reverse proxy
+After=network-online.target lite.service
+Wants=network-online.target
+
+[Service]
+DynamicUser=yes
+StateDirectory=lite-caddy
+Environment=XDG_DATA_HOME=/var/lib/lite-caddy
+Environment=XDG_CONFIG_HOME=/var/lib/lite-caddy
+ExecStart=$LITE_CADDY_DIR/caddy run --config $LITE_CADDY_DIR/Caddyfile --adapter caddyfile
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+EOF
+}
+
+lite_caddy_binary() (
+    cd "$1" || return 1
+    arch=$(detect_arch) || return 1
+    case "$arch" in
+        amd64) digest=5b8cb7faf8726a2028ad96a66e54e6e81e8f361bc6175e5d22bbd997cc5177fb ;;
+        arm64) digest=5e377cff994fc9362a6fcf695c53f226cfca3a3ef85bd3a3687cf252d6310165 ;;
+        riscv64) digest=26f3eaa43eb9202a29f5ebcbf2bf98bba2e0f2a7bb578686f848ab6e5490ea92 ;;
+        *) log_error "暂不支持此 Caddy 架构"; return 1 ;;
+    esac
+    curl -q -fsSL --proto '=https' --retry 2 --max-time 120 -o caddy.tar.gz \
+        "https://github.com/caddyserver/caddy/releases/download/v2.11.9/caddy_2.11.9_linux_${arch}.tar.gz" &&
+    printf '%s  caddy.tar.gz\n' "$digest" | sha256sum -c - &&
+    tar -xzf caddy.tar.gz caddy && chmod 755 caddy
+)
+
+lite_caddy_owned() {
+    [ -f "$LITE_CADDY_UNIT" ] && [ ! -L "$LITE_CADDY_UNIT" ] &&
+        grep -qxF '# Managed by Joan-bbs/Lite' "$LITE_CADDY_UNIT" &&
+        [ -d "$LITE_CADDY_DIR" ] && [ ! -L "$LITE_CADDY_DIR" ]
+}
+
+disable_lite_caddy() {
+    lite_caddy_owned || { log_info "没有由 Lite 管理的 Caddy 服务"; return 0; }
+    systemctl disable --now lite-caddy.service || return 1
+    log_info "Lite HTTPS 已停用，配置和证书已保留。"
+}
+
+setup_lite_caddy() (
+    [ "$(current_service_manager)" = systemd ] && is_installed && service_is_active || {
+        log_error "请先在 systemd 服务器上启动 Lite。"; return 1
+    }
+    domain=$(ui_input "可选：Caddy 自动 HTTPS" "域名须解析至本机并放行 TCP 80/443。输入域名启用，留空跳过" "") || return 0
+    [ -n "$domain" ] || return 2
+    domain=$(printf '%s' "$domain" | LC_ALL=C tr 'A-Z' 'a-z')
+    port=$(read_listen_port)
+    lite_caddy_config "$domain" "$port" >/dev/null || {
+        log_error "请只输入公网域名，例如 lite.example.com。Lite 端口不能为 80 或 443。"; return 1
+    }
+    for tool in curl ss tar sha256sum install; do
+        command -v "$tool" >/dev/null || { log_error "缺少 $tool，请安装后重试"; return 1; }
+    done
+    curl -q -sS --noproxy '*' --max-time 5 -o /dev/null "http://127.0.0.1:$port/" || {
+        log_error "本机 Lite HTTP 无响应，请检查端口和内置 HTTPS。"; return 1
+    }
+    existing=no
+    running=no
+    if lite_caddy_owned; then
+        existing=yes
+        systemctl is-active --quiet lite-caddy.service && running=yes
+    elif [ -e "$LITE_CADDY_DIR" ] || [ -L "$LITE_CADDY_DIR" ] ||
+         [ -e "$LITE_CADDY_UNIT" ] || [ -L "$LITE_CADDY_UNIT" ] ||
+         systemctl cat lite-caddy.service >/dev/null 2>&1; then
+        log_error "存在非本脚本管理的 lite-caddy 文件或服务，已停止。"; return 1
+    fi
+    if [ "$running" = no ]; then
+        listeners=$(ss -H -ltn 'sport = :80 or sport = :443') || return 1
+        [ -z "$listeners" ] || { log_error "TCP 80/443 已占用，请使用现有反代。"; return 1; }
+    fi
+    work=$(mktemp -d /opt/.lite-https.XXXXXX) || return 1
+    trap 'rm -rf "$work"' EXIT
+    lite_caddy_config "$domain" "$port" > "$work/Caddyfile" || return 1
+    if [ "$existing" = yes ]; then
+        binary=$LITE_CADDY_DIR/caddy
+        cp "$LITE_CADDY_DIR/Caddyfile" "$work/previous" || return 1
+    else
+        lite_caddy_binary "$work" || { log_error "下载或校验 Caddy 失败"; return 1; }
+        binary=$work/caddy
+    fi
+    "$binary" validate --config "$work/Caddyfile" --adapter caddyfile || return 1
+    if [ "$existing" = no ]; then
+        lite_caddy_unit > "$work/lite-caddy.service" &&
+        mkdir -m 755 "$LITE_CADDY_DIR" &&
+        install -m 755 "$binary" "$LITE_CADDY_DIR/caddy" &&
+        install -m 644 "$work/lite-caddy.service" "$LITE_CADDY_UNIT" || return 1
+    fi
+    install -m 644 "$work/Caddyfile" "$LITE_CADDY_DIR/Caddyfile.new" &&
+    mv "$LITE_CADDY_DIR/Caddyfile.new" "$LITE_CADDY_DIR/Caddyfile" &&
+    systemctl daemon-reload && systemctl restart lite-caddy.service && sleep 2 &&
+    systemctl is-active --quiet lite-caddy.service && systemctl enable lite-caddy.service || {
+        if [ "$existing" = yes ]; then
+            install -m 644 "$work/previous" "$LITE_CADDY_DIR/Caddyfile"
+        fi
+        if [ "$running" = yes ]; then
+            systemctl restart lite-caddy.service
+        else
+            systemctl stop lite-caddy.service
+        fi
+        log_error "Caddy 启动失败，请查看 journalctl -u lite-caddy.service"; return 1
+    }
+    log_info "Caddy 正在申请证书，最多等待约 1 分钟…"
+    for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
+        if curl -q --noproxy '*' --resolve "$domain:443:127.0.0.1" --max-time 3 -fs \
+            -o /dev/null "https://$domain/"; then
+            ui_msgbox "HTTPS 已验证" "本机证书及反向代理检查通过：https://$domain\n请从外网确认访问，原 HTTP 端口仍保留。"
+            return 0
+        fi
+        sleep 2
+    done
+    if [ "$running" = yes ] && ! cmp -s "$work/previous" "$work/Caddyfile"; then
+        install -m 644 "$work/previous" "$LITE_CADDY_DIR/Caddyfile" && systemctl restart lite-caddy.service || return 1
+        ui_msgbox "HTTPS 尚未验证" "新配置验证未通过，已恢复此前的反代配置。请查看 journalctl -u lite-caddy -n 50"
+        return 1
+    fi
+    ui_msgbox "HTTPS 尚未验证" "Caddy 已启动，签发或代理检查尚未通过。请检查 DNS 和端口。\n日志：journalctl -u lite-caddy -n 50\n原 Lite 端口仍可使用。"
+    return 1
+)
+
 install_binary() {
     log_step "开始二进制安装..."
 
@@ -620,6 +787,9 @@ install_binary() {
 
     if wait_for_service_active; then
         log_success "轻量.Lite 服务启动成功"
+        if [ "$(current_service_manager)" = systemd ]; then
+            setup_lite_caddy && systemctl is-active --quiet lite-caddy.service && return 0
+        fi
         show_access_info "$LISTEN_PORT"
     else
         ui_msgbox "错误" "轻量.Lite 服务启动失败。请查看系统日志。"
@@ -796,6 +966,7 @@ uninstall_lite() {
         esac
     fi
 
+    if lite_caddy_owned; then disable_lite_caddy || log_error "请手动停用 lite-caddy"; fi
     log_step "删除二进制文件..."
     rm -f "$BINARY_PATH"
     rmdir "$INSTALL_DIR" 2>/dev/null || log_info "数据目录 $INSTALL_DIR 不为空，未删除"
@@ -902,7 +1073,9 @@ main_menu() {
             "5" "查看日志" \
             "6" "重启服务" \
             "7" "停止服务" \
-            "8" "退出")
+            "8" "退出" \
+            "9" "配置 Caddy 自动 HTTPS（systemd）" \
+            "10" "停用 Lite 专用 Caddy")
 
         if [ $? -ne 0 ] && tui_enabled; then
             clear 2>/dev/null || true
@@ -917,6 +1090,8 @@ main_menu() {
             5) show_logs ;;
             6) restart_service ;;
             7) stop_service ;;
+            9) setup_lite_caddy ;;
+            10) disable_lite_caddy ;;
             8)
                 tui_enabled && clear 2>/dev/null || true
                 exit 0
