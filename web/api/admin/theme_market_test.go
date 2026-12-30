@@ -91,3 +91,9 @@ func TestThemeMarketI18nTextAndSourceOnlyEntry(t *testing.T) {
 		t.Fatalf("validateThemeMarketTheme() error = %v", err)
 	}
 }
+
+func TestNoDefaultThemeCatalog(t *testing.T) {
+	if got := defaultThemeMarketSources(); got == nil || len(got) != 0 {
+		t.Fatalf("expected an empty list, got %v", got)
+	}
+}

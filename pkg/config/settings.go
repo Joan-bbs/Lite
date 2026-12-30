@@ -38,9 +38,12 @@ type Settings struct {
 	MCPMaxDurationMin      int    `json:"mcp_max_duration_minutes" default:"1440"`
 	MCPMaxConcurrency      int    `json:"mcp_max_concurrency" default:"4"`
 	SessionTTLSeconds      int    `json:"session_ttl_seconds" default:"86400"`
+	ExternalASNEnabled bool `json:"external_asn_enabled" default:"false"`
+	AutoFXEnabled bool `json:"auto_fx_enabled" default:"false"`
+
 	// GeoIP 配置
 	GeoIpEnabled  bool   `json:"geo_ip_enabled" default:"true"`
-	GeoIpProvider string `json:"geo_ip_provider" default:"ipinfo"` // empty, mmdb, ip-api, geojs
+	GeoIpProvider string `json:"geo_ip_provider" default:"mmdb"` // empty, mmdb, ip-api, geojs
 	// OAuth 配置
 	OAuthEnabled          bool   `json:"o_auth_enabled" default:"false"`
 	OAuthProvider         string `json:"o_auth_provider" default:"github"`
@@ -98,6 +101,8 @@ const (
 	MCPMaxConcurrencyKey     = "mcp_max_concurrency"
 	SessionTTLSecondsKey     = "session_ttl_seconds"
 	SessionTTLCappedKey      = "session_ttl_capped_v1"
+	ExternalASNEnabledKey = "external_asn_enabled"
+	AutoFXEnabledKey = "auto_fx_enabled"
 	GeoIpEnabledKey          = "geo_ip_enabled"
 	GeoIpProviderKey         = "geo_ip_provider"
 	OAuthEnabledKey          = "o_auth_enabled"

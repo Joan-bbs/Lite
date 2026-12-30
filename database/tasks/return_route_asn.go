@@ -11,6 +11,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/Joan-bbs/lite/pkg/config"
 )
 
 const (
@@ -76,6 +78,9 @@ func lookupASNWithRules(ctx context.Context, value string, rules *compiledReturn
 	asnCache.RUnlock()
 	if ok && cached.expires.After(now) {
 		return cached.asn
+	}
+	if enabled, err := config.GetAs[bool](config.ExternalASNEnabledKey); err != nil || !enabled {
+		return 0
 	}
 	asn := lookupASNWithProviders(ctx, ip, []returnRouteASNProvider{
 		lookupASNCymru,

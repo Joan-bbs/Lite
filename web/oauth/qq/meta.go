@@ -17,7 +17,7 @@ type QQ struct {
 }
 
 type Addition struct {
-	AggregationURL string `json:"aggregation_url" required:"true" default:"https://login.qjqq.cn"` // 聚合登录地址
+	AggregationURL string `json:"aggregation_url" required:"true"` // 聚合登录地址
 	AppId          string `json:"app_id" required:"true"`
 	AppKey         string `json:"app_key" required:"true"`
 	LoginType      string `json:"login_type" required:"true"` // 登录方式，如qq, google等

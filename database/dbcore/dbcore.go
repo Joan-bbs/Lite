@@ -2,7 +2,6 @@ package dbcore
 
 import (
 	"archive/zip"
-	"context"
 	"database/sql"
 	"encoding/json"
 	"errors"
@@ -1224,7 +1223,7 @@ func doInitialize() error {
 	if err := billing.ReconcileStoredCurrencies(instance); err != nil {
 		return fmt.Errorf("failed to reconcile billing currencies: %w", err)
 	}
-	if err := billing.ApplyUpgradeFX(context.Background(), instance, nil, ""); err != nil {
+	if err := billing.BackfillPriceVersionFX(instance); err != nil {
 		return fmt.Errorf("failed to lock billing FX for upgrade: %w", err)
 	}
 	if copyLegacyReturnRouteNotify {

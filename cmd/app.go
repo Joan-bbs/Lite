@@ -702,7 +702,7 @@ func (a *App) registerReloadHandlers(cors *security.CorsController) {
 
 	// GeoIP provider 切换。
 	a.reload.Register("geoip-provider", func(event config.ConfigEvent) {
-		if event.IsChanged(config.GeoIpProviderKey) {
+		if event.IsChanged(config.GeoIpProviderKey) || event.IsChanged(config.GeoIpEnabledKey) {
 			go geoip.InitGeoIp()
 		}
 	})
@@ -924,6 +924,9 @@ func registerScheduledWork() {
 	}
 	if err := corn.AddContextFunc("billing:fx-refresh", "@every 6h", true, func(ctx context.Context) {
 		db := dbcore.GetDBInstance()
+		if enabled, err := config.GetAs[bool](config.AutoFXEnabledKey); err != nil || !enabled {
+			return
+		}
 		if _, refreshErr := billing.RefreshFX(ctx, db, nil, ""); refreshErr != nil {
 			logger.Errorf("billing", "Failed to refresh reference rates: %v", refreshErr)
 		}

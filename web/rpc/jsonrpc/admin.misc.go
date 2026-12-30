@@ -183,6 +183,13 @@ func adminEditSettings(ctx context.Context, req *rpc.JsonRpcRequest) (any, *rpc.
 			return nil, err
 		}
 	}
+	for _, key := range []string{config.ExternalASNEnabledKey, config.AutoFXEnabledKey} {
+		if v, present := cfg[key]; present {
+			if _, ok := v.(bool); !ok {
+				return nil, rpc.MakeError(rpc.InvalidParams, key+" must be boolean", nil)
+			}
+		}
+	}
 	if rawTime, ok := cfg[config.TrafficReportTimeKey]; ok {
 		reportTime, ok := rawTime.(string)
 		if !ok {

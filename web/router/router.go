@@ -22,6 +22,11 @@ func Register(r *gin.Engine) {
 		c.String(200, "pong")
 	})
 
+	r.GET("/api/public/client-ip", func(c *gin.Context) {
+		c.Header("Cache-Control", "private, no-store")
+		c.String(200, "%s", c.ClientIP())
+	})
+
 	registerPublicRoutes(r)
 	mcp.RegisterPublic(r)
 	registerAgentRoutes(r)

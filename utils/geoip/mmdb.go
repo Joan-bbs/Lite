@@ -17,7 +17,7 @@ import (
 )
 
 // GeoIpUrl 是 MaxMind 数据库的下载地址。
-var GeoIpUrl = "https://raw.githubusercontent.com/Loyalsoldier/geoip/release/GeoLite2-Country.mmdb"
+var GeoIpUrl = "https://raw.githubusercontent.com/Joan-bbs/Lite/lite-assets/server-country.mmdb"
 
 // GeoIpFilePath 是本地存储 MaxMind 数据库的路径。
 var GeoIpFilePath = "./data/GeoLite2-Country.mmdb"

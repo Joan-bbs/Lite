@@ -7,7 +7,7 @@ on:
     inputs:
       tag:
         description: New version matching Lite-web package.json
-        default: '2.4.0'
+        default: '2.4.1'
         required: true
       web_ref:
         default: main
@@ -30,7 +30,7 @@ jobs:
       - name: Validate release metadata
         id: validate
         env:
-          VERSION: ${{ inputs.tag || '2.4.0' }}
+          VERSION: ${{ inputs.tag || '2.4.1' }}
           VERSION_HASH: ${{ github.sha }}
           WEB_REF: ${{ inputs.web_ref || 'main' }}
           THEME_REF: ${{ inputs.theme_ref }}
@@ -141,6 +141,21 @@ jobs:
             -ldflags="-s -w -X github.com/Joan-bbs/lite/utils.CurrentVersion=${VERSION} -X github.com/Joan-bbs/lite/utils.VersionHash=${VERSION_HASH}" \
             -o "$BINARY_NAME"
 
+      - name: Check Linux startup and client address endpoint
+        if: matrix.goos == 'linux' && matrix.goarch == 'amd64'
+        run: |
+          set -eu
+          mkdir "$RUNNER_TEMP/lite-check"
+          cd "$RUNNER_TEMP/lite-check"
+          "$GITHUB_WORKSPACE/Lite-linux-amd64" server -l 127.0.0.1:27777 >server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          curl --retry 12 --retry-delay 2 --retry-all-errors -fsS http://127.0.0.1:27777/ping | grep -q pong
+          curl -fsS -D headers http://127.0.0.1:27777/api/public/client-ip -o peer
+          grep -qi 'cache-control: .*no-store' headers
+          grep -qx '127.0.0.1' peer
+          curl -fsSL http://127.0.0.1:27777/ -o homepage
+          test -s homepage
       - name: Upload binary as artifact
         uses: actions/upload-artifact@v4
         with:
@@ -186,7 +201,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ needs.prepare.outputs.version }}
         run: |
-          latest="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '.tag_name' 2>/dev/null || true)"
+          latest="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '.tag_name')"
           highest="$(printf '%s\n%s\n' "$latest" "$TAG" | sed '/^$/d' | sort -V | tail -n 1)"
           if [ -z "$latest" ] || [ "$highest" = "$TAG" ]; then
             is_latest=true
@@ -202,6 +217,7 @@ jobs:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           tags: |
             type=raw,value=${{ needs.prepare.outputs.version }}
+            type=raw,value=latest,enable=${{ steps.release.outputs.is_latest }}
 
       - name: Build and push Docker image
         uses: docker/build-push-action@v5
@@ -213,16 +229,6 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           no-cache: true
           provenance: false
-
-      - name: Promote Docker latest tag
-        if: steps.release.outputs.is_latest == 'true'
-        env:
-          SOURCE: ${{ steps.meta.outputs.tags }}
-        run: |
-          set -euo pipefail
-          source="${SOURCE%%$'\n'*}"
-          image="${source%:*}"
-          docker buildx imagetools create --tag "${image}:latest" "$source"
 
   publish-update-manifest:
     needs: [prepare, build-and-attach-binaries]
@@ -281,5 +287,5 @@ jobs:
           test -s Lite-linux-amd64
           test -s Lite-linux-arm64
           sha256sum --check SHA256SUMS
-          gh release create "$VERSION" Lite-* SHA256SUMS lite-update.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Lite $VERSION" --notes "Joan-bbs/Lite · $GITHUB_SHA · [Agent](https://github.com/Joan-bbs/Lite-agent/releases) · [Theme](https://github.com/Joan-bbs/Lite-theme/releases)"
+          gh release create "$VERSION" Lite-* SHA256SUMS lite-update.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Lite $VERSION" --notes "Local MMDB, opt-in FX/ASN, private address discovery and no default theme catalog. Upgrade the panel before the agent. Joan-bbs/Lite · $GITHUB_SHA · [Agent](https://github.com/Joan-bbs/Lite-agent/releases) · [Theme](https://github.com/Joan-bbs/Lite-theme/releases)"
 

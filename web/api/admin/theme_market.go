@@ -22,7 +22,6 @@ import (
 )
 
 const (
-	defaultThemeMarketURL = "https://raw.githubusercontent.com/komari-monitor/theme-market/main/v1.json"
 	marketCatalogMaxSize  = themehttp.MaxCatalog
 	marketThemeMaxSize    = themehttp.MaxArchive
 	marketCacheTTL        = 10 * time.Minute
@@ -74,16 +73,23 @@ var themeMarketCache = struct {
 }{items: make(map[string]cachedThemeMarketCatalog)}
 
 func defaultThemeMarketSources() []ThemeMarketSource {
-	return []ThemeMarketSource{{
-		ID:      "official",
-		Name:    "Official",
-		URL:     defaultThemeMarketURL,
-		Enabled: true,
-	}}
+	return []ThemeMarketSource{}
 }
 
 func getThemeMarketSources() ([]ThemeMarketSource, error) {
-	return config.GetAs[[]ThemeMarketSource](config.ThemeMarketSourcesKey, defaultThemeMarketSources())
+	sources, err := config.GetAs[[]ThemeMarketSource](config.ThemeMarketSourcesKey, defaultThemeMarketSources())
+	if err != nil {
+		return nil, err
+	}
+	// Drop only the inherited preset. User-created sources have generated IDs.
+	out := make([]ThemeMarketSource, 0, len(sources))
+	for _, source := range sources {
+		if source.ID == "official" && strings.Contains(source.URL, "/komari-monitor/theme-market/") {
+			continue
+		}
+		out = append(out, source)
+	}
+	return out, nil
 }
 
 func saveThemeMarketSources(sources []ThemeMarketSource) error {

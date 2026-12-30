@@ -54,10 +54,22 @@ func GetRegionUnicodeEmoji(isoCode string) string {
 func InitGeoIp() {
 	conf, err := config.GetMany(map[string]any{
 		config.GeoIpEnabledKey:  true,
-		config.GeoIpProviderKey: "ipinfo",
+		config.GeoIpProviderKey: "mmdb",
 	})
 	if err != nil {
 		panic("Failed to get configuration for GeoIP: " + err.Error())
+	}
+	// Migrate the previous default once. Never send IPs online if migration fails.
+	const migrated = "local_geo_default_v1"
+	if done, _ := config.GetAs[bool](migrated); !done {
+		updates := map[string]any{migrated: true}
+		if conf[config.GeoIpProviderKey] == "ipinfo" {
+			updates[config.GeoIpProviderKey] = "mmdb"
+			conf[config.GeoIpProviderKey] = "mmdb"
+		}
+		if err := config.SetMany(updates); err != nil {
+			logger.Error("geoip", "cannot persist local provider defaults", "error", err)
+		}
 	}
 	if !conf[config.GeoIpEnabledKey].(bool) {
 		return

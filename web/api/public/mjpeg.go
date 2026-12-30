@@ -2,6 +2,7 @@ package public
 
 import (
 	"archive/zip"
+	"crypto/sha256"
 	"bytes"
 	"context"
 	"fmt"
@@ -31,9 +32,9 @@ import (
 )
 
 const (
-	fontURL      = "https://hyperos.mi.com/font-download/MiSans.zip"
+	fontURL      = "https://raw.githubusercontent.com/Joan-bbs/Lite/lite-assets/font.zip"
 	fontPath     = "./data/font.ttf"
-	fontZipEntry = "MiSans/ttf/MiSans-Normal.ttf"
+	fontZipEntry = "LXGWWenKai-Regular.ttf"
 
 	// 渲染参数
 	imageWidth      = 1280
@@ -318,7 +319,7 @@ func downloadFont() {
 	}
 
 	// 下载 ZIP
-	resp, err := http.Get(fontURL)
+	resp, err := (&http.Client{Timeout: 90 * time.Second}).Get(fontURL)
 	if err != nil {
 		fontMutex.Lock()
 		fontError = fmt.Errorf("failed to download font: %w", err)
@@ -347,7 +348,7 @@ func downloadFont() {
 	lastBytes := int64(0)
 
 	reader := &progressReader{
-		reader: resp.Body,
+		reader: io.LimitReader(resp.Body, 40<<20),
 		onProgress: func(n int64) {
 			downloadMutex.Lock()
 			defer downloadMutex.Unlock()
@@ -370,6 +371,13 @@ func downloadFont() {
 		return
 	}
 
+	if fmt.Sprintf("%x", sha256.Sum256(buf.Bytes())) != "36ec0e132cb517e0bd242a1106828284b11e5cd2916db55a9a68f5eac60a45db" {
+		fontMutex.Lock()
+		fontError = fmt.Errorf("font archive checksum mismatch")
+		fontMutex.Unlock()
+		return
+	}
+
 	// 解压 ZIP 并提取 TTF
 	zipReader, err := zip.NewReader(bytes.NewReader(buf.Bytes()), int64(buf.Len()))
 	if err != nil {
@@ -382,7 +390,7 @@ func downloadFont() {
 
 	var fontFile *zip.File
 	for _, f := range zipReader.File {
-		if f.Name == fontZipEntry || strings.HasSuffix(f.Name, "MiSans-Normal.ttf") {
+		if f.Name == fontZipEntry {
 			fontFile = f
 			break
 		}
