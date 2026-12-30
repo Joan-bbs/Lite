@@ -74,11 +74,11 @@ jobs:
           (
             cd self-update-old-source
             go build -trimpath \
-              -ldflags='-s -w -X github.com/nuomiiiii/lite/utils.CurrentVersion=2.2.2 -X github.com/nuomiiiii/lite/utils.VersionHash=78518cc' \
+              -ldflags='-s -w -X github.com/Joan-bbs/lite/utils.CurrentVersion=2.2.2 -X github.com/Joan-bbs/lite/utils.VersionHash=78518cc' \
               -o ../self-update-test/komari-old .
           )
           go build -trimpath \
-            -ldflags="-s -w -X github.com/nuomiiiii/lite/utils.CurrentVersion=${TARGET_VERSION} -X github.com/nuomiiiii/lite/utils.VersionHash=${TARGET_HASH}" \
+            -ldflags="-s -w -X github.com/Joan-bbs/lite/utils.CurrentVersion=${TARGET_VERSION} -X github.com/Joan-bbs/lite/utils.VersionHash=${TARGET_HASH}" \
             -o self-update-test/Lite-new .
           release_dir="self-update-test/repository/releases/download/${TARGET_VERSION}"
           mkdir -p "$release_dir"

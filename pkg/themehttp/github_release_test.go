@@ -39,7 +39,7 @@ func TestParseGitHubReleaseDownloadURLPrefersZip(t *testing.T) {
 
 func TestResolveGitHubLatestReleaseUsesGithubHostNotAPI(t *testing.T) {
 	var urls []string
-	tag, download, err := ResolveGitHubLatestRelease("nuomiiiii", "Lite-theme", func(rawURL string, header http.Header) ([]byte, error) {
+	tag, download, err := ResolveGitHubLatestRelease("Joan-bbs", "Lite-theme", func(rawURL string, header http.Header) ([]byte, error) {
 		urls = append(urls, rawURL)
 		switch {
 		case rawURL == "https://github.com/Joan-bbs/Lite-theme/releases/latest":
@@ -65,7 +65,7 @@ func TestResolveGitHubLatestReleaseUsesGithubHostNotAPI(t *testing.T) {
 }
 
 func TestResolveGitHubLatestReleaseFallsBackToAtom(t *testing.T) {
-	tag, download, err := ResolveGitHubLatestRelease("nuomiiiii", "Lite-theme", func(rawURL string, _ http.Header) ([]byte, error) {
+	tag, download, err := ResolveGitHubLatestRelease("Joan-bbs", "Lite-theme", func(rawURL string, _ http.Header) ([]byte, error) {
 		switch rawURL {
 		case "https://github.com/Joan-bbs/Lite-theme/releases/latest":
 			return nil, ErrHTTPStatus

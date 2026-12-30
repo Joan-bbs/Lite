@@ -68,7 +68,7 @@ jobs:
           VERSION: ${{ github.event.inputs.version }}
         run: |
           VERSION_HASH="$(git rev-parse --short=7 "${GITHUB_SHA}")"
-          LDFLAGS="-s -w -X github.com/nuomiiiii/lite/utils.CurrentVersion=${VERSION} -X github.com/nuomiiiii/lite/utils.VersionHash=${VERSION_HASH}"
+          LDFLAGS="-s -w -X github.com/Joan-bbs/lite/utils.CurrentVersion=${VERSION} -X github.com/Joan-bbs/lite/utils.VersionHash=${VERSION_HASH}"
 
           echo "Building for linux/amd64..."
           GOARCH=amd64 CC="zig cc -target x86_64-linux-musl" go build -trimpath -ldflags="$LDFLAGS" -o Lite-linux-amd64
