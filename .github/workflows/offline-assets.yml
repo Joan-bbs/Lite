@@ -1,0 +1,51 @@
+name: Prepare local country database and font
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/offline-assets.yml']
+permissions:
+  contents: write
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and validate static data
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/assets"
+          cd "$RUNNER_TEMP/assets"
+          curl -fLsS --retry 3 https://github.com/sapics/ip-location-db/releases/download/latest/server-country.mmdb -o server-country.mmdb
+          python -m pip install -q maxminddb
+          python - <<'PY'
+          import maxminddb
+          with maxminddb.open("server-country.mmdb") as db:
+              for ip in ("8.8.8.8","2606:4700:4700::1111"):
+                  record = db.get(ip)
+                  print(ip,record)
+                  assert record
+          PY
+          base=https://raw.githubusercontent.com/lxgw/LxgwWenKai/b3c80faad2a95745a1733ca96efabf3c169b3746
+          curl -fsSL --retry 3 "$base/fonts/TTF/LXGWWenKai-Regular.ttf" -o LXGWWenKai-Regular.ttf
+          test "$(git hash-object LXGWWenKai-Regular.ttf)" = cd72b1b6b2c31938276a16d7cb16b99c8ead609f
+          curl -fsSL --retry 3 "$base/OFL.txt" -o OFL.txt
+          zip -q font.zip LXGWWenKai-Regular.ttf OFL.txt
+          rm LXGWWenKai-Regular.ttf
+          echo 'Country database: sapics/ip-location-db server-country (PDDL). Chinese font: LXGW WenKai (SIL OFL 1.1).' > README.md
+          sha256sum server-country.mmdb font.zip | tee SHA256SUMS
+      - name: Publish only validated assets
+        run: |
+          set -eu
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if git ls-remote --exit-code origin refs/heads/lite-assets; then
+            git fetch origin refs/heads/lite-assets
+            git switch -c lite-assets FETCH_HEAD
+          else
+            git switch --orphan lite-assets
+          fi
+          cp "$RUNNER_TEMP/assets/"* .
+          git add README.md OFL.txt SHA256SUMS font.zip server-country.mmdb
+          git diff --cached --quiet || git commit -m 'Refresh local IP and font resources'
+          git push origin HEAD:refs/heads/lite-assets
