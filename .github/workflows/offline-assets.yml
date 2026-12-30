@@ -20,7 +20,7 @@ jobs:
           python -m pip install -q maxminddb
           python - <<'PY'
           import maxminddb
-          with maxminddb.open("server-country.mmdb") as db:
+          with maxminddb.open_database("server-country.mmdb") as db:
               for ip in ("8.8.8.8","2606:4700:4700::1111"):
                   record = db.get(ip)
                   print(ip,record)
@@ -30,7 +30,8 @@ jobs:
           curl -fsSL --retry 3 "$base/fonts/TTF/LXGWWenKai-Regular.ttf" -o LXGWWenKai-Regular.ttf
           test "$(git hash-object LXGWWenKai-Regular.ttf)" = cd72b1b6b2c31938276a16d7cb16b99c8ead609f
           curl -fsSL --retry 3 "$base/OFL.txt" -o OFL.txt
-          zip -q font.zip LXGWWenKai-Regular.ttf OFL.txt
+          touch -t 202401010000 LXGWWenKai-Regular.ttf OFL.txt
+          zip -Xq font.zip LXGWWenKai-Regular.ttf OFL.txt
           rm LXGWWenKai-Regular.ttf
           echo 'Country database: sapics/ip-location-db server-country (PDDL). Chinese font: LXGW WenKai (SIL OFL 1.1).' > README.md
           sha256sum server-country.mmdb font.zip | tee SHA256SUMS
