@@ -17,6 +17,8 @@ jobs:
       - name: Build frontend artifact
         uses: ./.github/actions/build-frontend
         with:
+          repository: https://github.com/nuomiiiii/Lite-web
+          theme-repository: https://github.com/nuomiiiii/Lite-theme
           artifact-name: lite-frontend
           theme-ref: main
 
