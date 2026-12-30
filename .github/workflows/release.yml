@@ -12,7 +12,7 @@ on:
         required: true
         type: string
       web_ref:
-        description: Branch or tag in the sibling Lite-web repository
+        description: Branch or tag containing frontend/ in Lite
         required: true
         default: main
         type: string

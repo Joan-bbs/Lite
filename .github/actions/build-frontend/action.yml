@@ -1,15 +1,15 @@
 name: Build system UI
-description: Clone Lite-web and Lite-theme, build the system UI and bundled public theme, and optionally upload them as an artifact.
+description: Build the in-tree frontend and fetch Lite-theme, build the system UI and bundled public theme, and optionally upload them as an artifact.
 
 inputs:
   node-version:
     description: Node.js version used to build Lite-web and Lite-theme.
     default: "24"
   repository:
-    description: Lite-web Git clone URL. Leave empty to use the sibling repo under the current GitHub owner.
+    description: Lite-web Git clone URL. Leave empty to use frontend/ in this checkout.
     default: ""
   ref:
-    description: Optional Lite-web ref to build. Uses the repository default branch when empty.
+    description: Optional frontend source ref. main uses this checkout.
     default: main
   theme-repository:
     description: Lite-theme Git clone URL. Leave empty to use the sibling repo under the current GitHub owner.
@@ -32,21 +32,25 @@ runs:
       with:
         node-version: ${{ inputs.node-version }}
 
-    - name: Clone and build system UI and public theme
+    - name: Build system UI and public theme
+      env:
+        UI_REPO: ${{ inputs.repository }}
+        UI_REF: ${{ inputs.ref }}
       shell: bash
       run: |
         set -euxo pipefail
         owner="${{ github.repository_owner }}"
 
         rm -rf Lite-web
-        repo="${{ inputs.repository }}"
-        if [ -z "$repo" ]; then
-          repo="https://github.com/${owner}/Lite-web"
-        fi
-        if [ -n "${{ inputs.ref }}" ]; then
-          git clone --depth=1 --branch "${{ inputs.ref }}" "$repo" Lite-web
+        if [ -n "$UI_REPO" ]; then
+          git clone --depth=1 --branch "${UI_REF:-main}" -- "$UI_REPO" Lite-web
+        elif [ -z "$UI_REF" ] || [ "$UI_REF" = main ] || [ "$UI_REF" = "$GITHUB_REF_NAME" ]; then
+          cp -a frontend Lite-web
         else
-          git clone --depth=1 "$repo" Lite-web
+          git check-ref-format "refs/heads/$UI_REF"
+          git fetch --depth=1 origin -- "$UI_REF"
+          mkdir Lite-web
+          git archive FETCH_HEAD:frontend | tar -x -C Lite-web
         fi
         cd Lite-web
         expected="${{ inputs.expected-version }}"

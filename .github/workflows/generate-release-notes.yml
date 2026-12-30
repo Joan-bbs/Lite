@@ -32,7 +32,7 @@ jobs:
         with:
           script: |
             const { owner, repo } = context.repo;
-            const webRepo = { owner, repo: "Lite-web" };
+
 
             const AI_CONTEXT_CHAR_LIMIT = 120000;
             const AI_MAX_COMMITS = 160;
@@ -607,38 +607,6 @@ jobs:
               }
             }
 
-            async function buildWebReleaseSection(tag) {
-              const demoteMarkdownHeadings = (markdown) => markdown.replace(/^(#{1,5})(\s+)/gm, "#$1$2");
-
-              try {
-                const webRelease = (await github.rest.repos.getReleaseByTag({
-                  owner: webRepo.owner,
-                  repo: webRepo.repo,
-                  tag,
-                })).data;
-
-                const webBody = clean(webRelease.body);
-                if (!webBody) {
-                  return `## Lite-web Release Notes\n\nLite-web release [${tag}](${webRelease.html_url}) exists, but its release notes are empty.`;
-                }
-
-                return [
-                  "## Lite-web Release Notes",
-                  "",
-                  `Source: [Lite-web ${tag}](${webRelease.html_url})`,
-                  "",
-                  demoteMarkdownHeadings(webBody),
-                ].join("\n");
-              } catch (error) {
-                if (error.status === 404) {
-                  core.info(`Lite-web release ${tag} does not exist yet. Skipping web release notes for now.`);
-                  return "";
-                }
-
-                throw error;
-              }
-            }
-
             const { tag, release } = await resolveRelease();
             if (!tag) {
               core.setFailed("No release tag was provided or found.");
@@ -662,7 +630,7 @@ jobs:
               return;
             }
 
-            const webReleaseSection = await buildWebReleaseSection(tag);
+            const webReleaseSection = ""; // The frontend is included in the same comparison.
             const releaseSummarySection = await buildReleaseSummarySection({
               tag,
               release,

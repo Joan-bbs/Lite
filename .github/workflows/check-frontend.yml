@@ -1,0 +1,21 @@
+name: Check integrated frontend
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['frontend/**', '.github/actions/build-frontend/**', '.github/workflows/check-frontend.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/build-frontend
+        with:
+          theme-ref: main
+      - run: |
+          test -s web/public/systemUI/dist/index.html
+          test -s web/public/bundledThemes/Lite-theme/dist/index.html
+          test -f Lite-web/package.json
+          cmp frontend/package-lock.json Lite-web/package-lock.json

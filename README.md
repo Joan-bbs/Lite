@@ -177,14 +177,14 @@ go build -o Lite
 ./Lite server -l 0.0.0.0:27777
 ```
 
-正式构建会将 [Lite Web](https://github.com/Joan-bbs/Lite-web) 作为独立系统 UI 构建，并把产物放入 `web/public/systemUI/dist`；公开大屏主题则保存在独立的主题目录中。正式版本必须使用与 Lite 相同版本的 Lite Web 标签，可参考仓库内的 GitHub Actions 构建流程。
+正式构建会将 [Lite Web](https://github.com/Joan-bbs/Lite/tree/main/frontend) 作为独立系统 UI 构建，并把产物放入 `web/public/systemUI/dist`；公开大屏主题则保存在独立的主题目录中。正式构建会检查 frontend/package.json 的版本号是否与主控一致，可参考仓库内的 GitHub Actions 构建流程。
 
 ## 相关链接
 
 - [版本发布与完整更新日志](https://github.com/Joan-bbs/lite/releases)
 - [Lite 文档](https://github.com/Joan-bbs/Lite-document)
 - [Lite Agent](https://github.com/Joan-bbs/Lite-agent)
-- [Lite Web](https://github.com/Joan-bbs/Lite-web)
+- [Lite Web](https://github.com/Joan-bbs/Lite/tree/main/frontend)
 - [Lite-Theme](https://github.com/Joan-bbs/Lite-theme)
 - [上游 Komari](https://github.com/komari-monitor/komari)
 

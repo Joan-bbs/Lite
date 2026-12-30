@@ -17,7 +17,7 @@ on:
         default: main
         type: string
       web_ref:
-        description: Lite-web branch or tag. Leave empty to use the same x.y.z tag as this release.
+        description: Lite branch or tag containing frontend/. Defaults to main.
         required: false
         default: ""
         type: string
@@ -85,9 +85,9 @@ jobs:
             exit 1
           fi
 
-          WEB_REF="${WEB_REF:-$VERSION}"
+          WEB_REF="${WEB_REF:-main}"
           OWNER="${GITHUB_REPOSITORY_OWNER}"
-          WEB_REPO="${OWNER}/Lite-web"
+          WEB_REPO="$GITHUB_REPOSITORY"
           if git ls-remote --exit-code "https://github.com/${WEB_REPO}.git" "refs/tags/${WEB_REF}" >/dev/null; then
             echo "Using Lite-web tag ${WEB_REF}"
           elif git ls-remote --exit-code "https://github.com/${WEB_REPO}.git" "refs/heads/${WEB_REF}" >/dev/null; then
@@ -97,7 +97,7 @@ jobs:
             exit 1
           fi
 
-          WEB_VERSION="$(gh api "repos/${WEB_REPO}/contents/package.json?ref=${WEB_REF}" --jq .content | python3 -c "import json,sys,base64; print(json.loads(base64.b64decode(sys.stdin.read()).decode())['version'])")"
+          WEB_VERSION="$(gh api "repos/${WEB_REPO}/contents/frontend/package.json?ref=${WEB_REF}" --jq .content | python3 -c "import json,sys,base64; print(json.loads(base64.b64decode(sys.stdin.read()).decode())['version'])")"
           if [ "$WEB_VERSION" != "$VERSION" ]; then
             echo "Lite-web ${WEB_REF} is version ${WEB_VERSION}, expected ${VERSION}." >&2
             exit 1
