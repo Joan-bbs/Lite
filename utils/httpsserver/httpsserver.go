@@ -18,10 +18,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/nuomiiiii/lite/pkg/config"
-	logger "github.com/nuomiiiii/lite/utils/log"
-	"github.com/nuomiiiii/lite/utils/requestscheme"
-	"github.com/nuomiiiii/lite/utils/tcplisten"
+	"github.com/Joan-bbs/lite/pkg/config"
+	logger "github.com/Joan-bbs/lite/utils/log"
+	"github.com/Joan-bbs/lite/utils/requestscheme"
+	"github.com/Joan-bbs/lite/utils/tcplisten"
 )
 
 type Settings struct {

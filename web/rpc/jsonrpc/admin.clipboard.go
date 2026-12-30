@@ -5,10 +5,10 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/nuomiiiii/lite/database/auditlog"
-	clipboardDB "github.com/nuomiiiii/lite/database/clipboard"
-	"github.com/nuomiiiii/lite/database/models"
-	"github.com/nuomiiiii/lite/pkg/rpc"
+	"github.com/Joan-bbs/lite/database/auditlog"
+	clipboardDB "github.com/Joan-bbs/lite/database/clipboard"
+	"github.com/Joan-bbs/lite/database/models"
+	"github.com/Joan-bbs/lite/pkg/rpc"
 )
 
 // admin.clipboard.go

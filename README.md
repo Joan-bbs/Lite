@@ -1,29 +1,19 @@
 ![Lite](docs/assets/branding/lite-banner.svg)
 
-[![Release](https://img.shields.io/github/v/release/nuomiiiii/lite?label=release)](https://github.com/nuomiiiii/lite/releases)
-[![Docker](https://img.shields.io/badge/GHCR-nuomiiiii%2Flite-2496ED?logo=docker)](https://github.com/nuomiiiii/lite/pkgs/container/lite)
-[![Telegram](https://img.shields.io/badge/Telegram-Lite-26A5E4?logo=telegram&logoColor=white)](https://t.me/komari_lite)
-[![License](https://img.shields.io/github/license/nuomiiiii/lite)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/Joan-bbs/lite?label=release)](https://github.com/Joan-bbs/lite/releases)
+[![Docker](https://img.shields.io/badge/GHCR-Joan-bbs%2Flite-2496ED?logo=docker)](https://github.com/Joan-bbs/lite/pkgs/container/lite)
+[![License](https://img.shields.io/github/license/Joan-bbs/lite)](LICENSE)
 
 Lite 是一款轻量、自托管的服务器监控与运维管理工具。服务端提供 Web 管理界面，Agent 负责采集节点状态、执行延迟与回程线路探测，并在管理员授权后提供远程终端、文件管理和任务执行能力。通过 MCP 代理，还可以让 AI 客户端在授权有效期内管理选定的服务器。
 
 本项目基于 [komari-monitor/komari](https://github.com/komari-monitor/komari) 持续开发，重点改善低配置主控上的数据库占用、历史查询和维护负载，同时提供流量管理、成本中心、备份迁移、接入安全与适配电脑和手机的管理界面。
 
-**当前正式版：Lite [`2.4.0`](https://github.com/nuomiiiii/Lite/releases/tag/2.4.0) · 配套 Agent [`2.4.0.0`](https://github.com/nuomiiiii/Lite-agent/releases/tag/2.4.0.0) · 默认主题 [`1.3.1`](https://github.com/nuomiiiii/Lite-theme/releases/tag/v1.3.1)**
+**当前正式版：Lite [`2.4.0`](https://github.com/Joan-bbs/Lite/releases/tag/2.4.0) · 配套 Agent [`2.4.0.0`](https://github.com/Joan-bbs/Lite-agent/releases/tag/2.4.0.0) · 默认主题 [`1.3.1`](https://github.com/Joan-bbs/Lite-theme/releases/tag/v1.3.1)**
 
-[使用手册](https://nuomiiiii.github.io/Lite-document/) · [快速开始](#快速开始) · [功能概览](#功能概览) · [升级说明](#从旧版本升级) · [Agent](#agent-与远程管理) · [MCP 代理](#mcp-代理与-ai-授权) · [完整更新日志](https://github.com/nuomiiiii/lite/releases)
+[使用手册](https://github.com/Joan-bbs/Lite-document) · [快速开始](#快速开始) · [功能概览](#功能概览) · [升级说明](#从旧版本升级) · [Agent](#agent-与远程管理) · [MCP 代理](#mcp-代理与-ai-授权) · [完整更新日志](https://github.com/Joan-bbs/lite/releases)
 
 > [!WARNING]
 > Lite 只能部署在你拥有或已获得授权管理的设备上。请勿将其用于未经授权的访问、持久化、命令执行或其他滥用行为。管理员应启用 HTTPS 与双因素认证，并妥善保护 Agent Token 和备份文件。
-
-## 赞助商
-
-<a href="https://www.ppflight.com/?aff=1032">
-  <picture>
-    <source media="(max-width: 600px)" srcset="docs/assets/sponsors/ppflight-banner-mobile.png" />
-    <img src="docs/assets/sponsors/ppflight-banner.png" width="100%" alt="PPFlight · 签三网精品 做优质落地 · 访问官网" />
-  </picture>
-</a>
 
 ## 2.4.0 稳定版能力摘要
 
@@ -68,16 +58,16 @@ Lite 是一款轻量、自托管的服务器监控与运维管理工具。服务
 复制一行即可下载并安装。适用于使用 systemd 的常见 Linux 发行版：
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/nuomiiiii/lite/main/install-lite.sh -o install-lite.sh && sudo sh install-lite.sh
+curl -fsSL https://raw.githubusercontent.com/Joan-bbs/lite/main/install-lite.sh -o install-lite.sh && sudo sh install-lite.sh
 ```
 
 OpenWrt / iStoreOS 以 root 登录后（通常没有 bash、sudo 或 curl）：
 
 ```sh
-wget -O install-lite.sh https://raw.githubusercontent.com/nuomiiiii/lite/main/install-lite.sh && sh install-lite.sh
+wget -O install-lite.sh https://raw.githubusercontent.com/Joan-bbs/lite/main/install-lite.sh && sh install-lite.sh
 ```
 
-安装脚本会按环境选择 systemd 或 procd；满足运行时检查与回退条件后，可使用后台“立即更新”。官方 Linux 包提供 `amd64`、`arm64`、`386`、`riscv64` 和 `loong64`，软路由也需匹配其中一种架构。安装完成后访问 `http://<服务器或路由器 IP>:27777`。正式环境可在后台启用内置 HTTPS，也可以使用反向代理或 Cloudflare Tunnel 接入。详细步骤见[Linux 脚本安装手册](https://nuomiiiii.github.io/Lite-document/install/linux)。
+安装脚本会按环境选择 systemd 或 procd；满足运行时检查与回退条件后，可使用后台“立即更新”。官方 Linux 包提供 `amd64`、`arm64`、`386`、`riscv64` 和 `loong64`，软路由也需匹配其中一种架构。安装完成后访问 `http://<服务器或路由器 IP>:27777`。正式环境可在后台启用内置 HTTPS，也可以使用反向代理或 Cloudflare Tunnel 接入。详细步骤见[Linux 脚本安装手册](https://github.com/Joan-bbs/Lite-document/blob/main/install/linux.md)。
 
 ### Docker
 
@@ -88,29 +78,29 @@ docker run -d \
   --restart unless-stopped \
   -p 27777:27777 \
   -v "$(pwd)/data:/app/data" \
-  ghcr.io/nuomiiiii/lite:latest
+  ghcr.io/joan-bbs/lite:latest
 ```
 
-固定使用当前正式版时，将镜像标签改为 `ghcr.io/nuomiiiii/lite:2.4.0`。
+固定使用当前正式版时，将镜像标签改为 `ghcr.io/joan-bbs/lite:2.4.0`。
 
 更新 Docker 部署前请先备份 `data` 目录，然后拉取新镜像并使用原来的端口和数据挂载重新创建容器：
 
 ```bash
-docker pull ghcr.io/nuomiiiii/lite:latest
+docker pull ghcr.io/joan-bbs/lite:latest
 docker rm -f lite
 docker run -d \
   --name lite \
   --restart unless-stopped \
   -p 27777:27777 \
   -v "$(pwd)/data:/app/data" \
-  ghcr.io/nuomiiiii/lite:latest
+  ghcr.io/joan-bbs/lite:latest
 ```
 
 不要在未确认备份的情况下删除宿主机数据目录。
 
 ### 二进制文件
 
-从 [Releases](https://github.com/nuomiiiii/lite/releases) 下载与系统架构匹配的文件。正式版提供 Linux `386`、`amd64`、`arm64`、`loong64`、`riscv64`，以及 Windows `386`、`amd64`、`arm64` 构建。
+从 [Releases](https://github.com/Joan-bbs/lite/releases) 下载与系统架构匹配的文件。正式版提供 Linux `386`、`amd64`、`arm64`、`loong64`、`riscv64`，以及 Windows `386`、`amd64`、`arm64` 构建。
 
 ```bash
 chmod +x Lite-linux-amd64
@@ -121,11 +111,11 @@ chmod +x Lite-linux-amd64
 
 ## Agent 与远程管理
 
-Lite `2.4.0` 推荐配套 [Lite-agent `2.4.0.0`](https://github.com/nuomiiiii/Lite-agent/releases/tag/2.4.0.0)。先在后台添加节点，再打开该节点的“节点配置 → 部署指令”，复制完整命令到目标服务器执行。自动发现注册已下线，新安装和 Docker 重建均使用具体节点的部署指令。
+Lite `2.4.0` 推荐配套 [Lite-agent `2.4.0.0`](https://github.com/Joan-bbs/Lite-agent/releases/tag/2.4.0.0)。先在后台添加节点，再打开该节点的“节点配置 → 部署指令”，复制完整命令到目标服务器执行。自动发现注册已下线，新安装和 Docker 重建均使用具体节点的部署指令。
 
 远程终端、文件管理和远程执行需要同时开启 Lite“系统设置 → 通用 → 允许远程管理”与 Agent 本地 `--enable-remote-control`，新安装默认关闭。进入远程功能时，已启用通行密钥的账号可用通行密钥验证；已启用两步验证但未使用通行密钥时输入当前验证码；未启用时重新输入管理员密码。浏览器远程终端单次最长 6 小时，空闲 30 分钟会结束。
 
-在线配置支持采集间隔、流量重置日、网卡、挂载点、内存缓存计入方式与 GPU 监控的保存、下发和结果确认。远程控制开关等安装选项需要更新节点本地启动参数并重启或重新安装 Agent。安装、日志、更新和卸载步骤见[Agent 安装与维护](https://nuomiiiii.github.io/Lite-document/install/agent)，操作方式见[远程终端与文件](https://nuomiiiii.github.io/Lite-document/remote/terminal)。
+在线配置支持采集间隔、流量重置日、网卡、挂载点、内存缓存计入方式与 GPU 监控的保存、下发和结果确认。远程控制开关等安装选项需要更新节点本地启动参数并重启或重新安装 Agent。安装、日志、更新和卸载步骤见[Agent 安装与维护](https://github.com/Joan-bbs/Lite-document/blob/main/install/agent.md)，操作方式见[远程终端与文件](https://github.com/Joan-bbs/Lite-document/blob/main/remote/terminal.md)。
 
 ### MCP 代理与 AI 授权
 
@@ -134,7 +124,7 @@ Lite `2.4.0` 推荐配套 [Lite-agent `2.4.0.0`](https://github.com/nuomiiiii/Li
 3. 客户端发起连接后，在 Lite 中选择允许管理的服务器、授权时长或长期授权，以及可选备注，输入管理员密码、两步验证码或通行密钥，点击“授权并连接”。
 4. 回到 AI 客户端执行操作；在 Lite 的“授权详情”和“操作记录”中查看状态、导出记录或撤销授权。
 
-MCP 默认关闭。批准页可以勾选长期授权，默认不勾选。勾选后，这条授权在撤销前一直有效，AI 以 Agent 运行账户的权限执行命令、使用终端和读写文件，Lite 不会逐次确认。到期或撤销会结束相关访问，已完成的修改不会自动回滚。详细配置与排查见[MCP 代理与 AI 授权手册](https://nuomiiiii.github.io/Lite-document/remote/mcp)。
+MCP 默认关闭。批准页可以勾选长期授权，默认不勾选。勾选后，这条授权在撤销前一直有效，AI 以 Agent 运行账户的权限执行命令、使用终端和读写文件，Lite 不会逐次确认。到期或撤销会结束相关访问，已完成的修改不会自动回滚。详细配置与排查见[MCP 代理与 AI 授权手册](https://github.com/Joan-bbs/Lite-document/blob/main/remote/mcp.md)。
 
 ## 数据库与升级说明
 
@@ -158,7 +148,7 @@ SQLite 指标库使用紧凑的无损编码和分层保留。压缩不会额外�
 
 上游 `1.3.1`、`1.3.2`、`1.4.x` 以及本分支 `2.1.7` 至 `2.1.11` 的 SQLite 指标库会通过同一迁移页面转换为当前格式，原有数据保留周期不会被改回默认值。监控数据固定启用分层降采样，升级时会自动停用旧版低资源模式。
 
-完整步骤与兼容范围见[更新与数据库迁移](https://nuomiiiii.github.io/Lite-document/install/update)。
+完整步骤与兼容范围见[更新与数据库迁移](https://github.com/Joan-bbs/Lite-document/blob/main/install/update.md)。
 
 ## Linux 一键更新与回退
 
@@ -173,22 +163,21 @@ Docker、Windows、不受支持的服务管理方式、外置指标数据库和�
 以下命令编译服务端；完整网页还需要准备后文所述的系统 UI 与主题资源。
 
 ```bash
-git clone https://github.com/nuomiiiii/Lite.git
+git clone https://github.com/Joan-bbs/Lite.git
 cd Lite
 go build -o Lite
 ./Lite server -l 0.0.0.0:27777
 ```
 
-正式构建会将 [Lite Web](https://github.com/nuomiiiii/Lite-web) 作为独立系统 UI 构建，并把产物放入 `web/public/systemUI/dist`；公开大屏主题则保存在独立的主题目录中。正式版本必须使用与 Lite 相同版本的 Lite Web 标签，可参考仓库内的 GitHub Actions 构建流程。
+正式构建会将 [Lite Web](https://github.com/Joan-bbs/Lite-web) 作为独立系统 UI 构建，并把产物放入 `web/public/systemUI/dist`；公开大屏主题则保存在独立的主题目录中。正式版本必须使用与 Lite 相同版本的 Lite Web 标签，可参考仓库内的 GitHub Actions 构建流程。
 
 ## 相关链接
 
-- [版本发布与完整更新日志](https://github.com/nuomiiiii/lite/releases)
-- [Lite 文档](https://nuomiiiii.github.io/Lite-document/)
-- [Telegram 群组](https://t.me/komari_lite)
-- [Lite Agent](https://github.com/nuomiiiii/Lite-agent)
-- [Lite Web](https://github.com/nuomiiiii/Lite-web)
-- [Lite-Theme](https://github.com/nuomiiiii/Lite-theme)
+- [版本发布与完整更新日志](https://github.com/Joan-bbs/lite/releases)
+- [Lite 文档](https://github.com/Joan-bbs/Lite-document)
+- [Lite Agent](https://github.com/Joan-bbs/Lite-agent)
+- [Lite Web](https://github.com/Joan-bbs/Lite-web)
+- [Lite-Theme](https://github.com/Joan-bbs/Lite-theme)
 - [上游 Komari](https://github.com/komari-monitor/komari)
 
 ## 致谢

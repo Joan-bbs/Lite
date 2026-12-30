@@ -10,7 +10,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/gorilla/websocket"
-	"github.com/nuomiiiii/lite/web/remotectl"
+	"github.com/Joan-bbs/lite/web/remotectl"
 )
 
 func replaceRemoteSessions(t *testing.T, replacement map[string]*remoteSession) {

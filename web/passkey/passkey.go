@@ -13,11 +13,11 @@ import (
 	"github.com/go-webauthn/webauthn/protocol"
 	"github.com/go-webauthn/webauthn/webauthn"
 	"github.com/google/uuid"
-	"github.com/nuomiiiii/lite/database/accounts"
-	"github.com/nuomiiiii/lite/database/dbcore"
-	"github.com/nuomiiiii/lite/database/models"
-	"github.com/nuomiiiii/lite/pkg/config"
-	"github.com/nuomiiiii/lite/utils"
+	"github.com/Joan-bbs/lite/database/accounts"
+	"github.com/Joan-bbs/lite/database/dbcore"
+	"github.com/Joan-bbs/lite/database/models"
+	"github.com/Joan-bbs/lite/pkg/config"
+	"github.com/Joan-bbs/lite/utils"
 )
 
 const (

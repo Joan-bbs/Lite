@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/nuomiiiii/lite/pkg/config"
-	"github.com/nuomiiiii/lite/pkg/thememanifest"
+	"github.com/Joan-bbs/lite/pkg/config"
+	"github.com/Joan-bbs/lite/pkg/thememanifest"
 )
 
 const (

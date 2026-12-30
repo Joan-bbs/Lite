@@ -8,8 +8,8 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/nuomiiiii/lite/database/dbcore"
-	"github.com/nuomiiiii/lite/database/models"
+	"github.com/Joan-bbs/lite/database/dbcore"
+	"github.com/Joan-bbs/lite/database/models"
 	"github.com/stretchr/testify/require"
 	"golang.org/x/crypto/argon2"
 	"gorm.io/gorm"

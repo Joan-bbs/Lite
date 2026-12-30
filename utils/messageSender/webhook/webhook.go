@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/nuomiiiii/lite/utils/messageSender/factory"
-	"github.com/nuomiiiii/lite/utils/messageSender/outboundhttp"
+	"github.com/Joan-bbs/lite/utils/messageSender/factory"
+	"github.com/Joan-bbs/lite/utils/messageSender/outboundhttp"
 )
 
 type WebhookSender struct {

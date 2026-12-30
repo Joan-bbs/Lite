@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/nuomiiiii/lite/database/accounts"
+	"github.com/Joan-bbs/lite/database/accounts"
 )
 
 func consumeGrant(plain, userUUID, loginSession, scope, pageID string) error {

@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	logger "github.com/nuomiiiii/lite/utils/log"
+	logger "github.com/Joan-bbs/lite/utils/log"
 )
 
 // Func 是 corn 调度器执行的任务函数。

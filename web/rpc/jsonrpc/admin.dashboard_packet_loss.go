@@ -8,11 +8,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/nuomiiiii/lite/database/metricstore"
-	"github.com/nuomiiiii/lite/database/models"
-	"github.com/nuomiiiii/lite/pkg/metric"
-	agent_runtime "github.com/nuomiiiii/lite/web/agent"
-	publicweb "github.com/nuomiiiii/lite/web/public"
+	"github.com/Joan-bbs/lite/database/metricstore"
+	"github.com/Joan-bbs/lite/database/models"
+	"github.com/Joan-bbs/lite/pkg/metric"
+	agent_runtime "github.com/Joan-bbs/lite/web/agent"
+	publicweb "github.com/Joan-bbs/lite/web/public"
 )
 
 const dashboardPacketLossWindow = 15 * time.Minute

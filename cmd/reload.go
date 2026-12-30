@@ -1,9 +1,9 @@
 package cmd
 
 import (
-	logger "github.com/nuomiiiii/lite/utils/log"
+	logger "github.com/Joan-bbs/lite/utils/log"
 
-	"github.com/nuomiiiii/lite/pkg/config"
+	"github.com/Joan-bbs/lite/pkg/config"
 )
 
 // reloadHandler 是单个配置热重载处理器。

@@ -7,9 +7,9 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
-	"github.com/nuomiiiii/lite/database/models"
-	"github.com/nuomiiiii/lite/utils"
-	"github.com/nuomiiiii/lite/web/api/remote"
+	"github.com/Joan-bbs/lite/database/models"
+	"github.com/Joan-bbs/lite/utils"
+	"github.com/Joan-bbs/lite/web/api/remote"
 )
 
 func handleMCP(c *gin.Context) {

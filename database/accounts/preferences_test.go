@@ -3,7 +3,7 @@ package accounts
 import (
 	"testing"
 
-	"github.com/nuomiiiii/lite/database/models"
+	"github.com/Joan-bbs/lite/database/models"
 	"github.com/stretchr/testify/require"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"

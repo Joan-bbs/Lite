@@ -16,9 +16,9 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
-	"github.com/nuomiiiii/lite/pkg/config"
-	"github.com/nuomiiiii/lite/pkg/themehttp"
-	"github.com/nuomiiiii/lite/web/api"
+	"github.com/Joan-bbs/lite/pkg/config"
+	"github.com/Joan-bbs/lite/pkg/themehttp"
+	"github.com/Joan-bbs/lite/web/api"
 )
 
 const (

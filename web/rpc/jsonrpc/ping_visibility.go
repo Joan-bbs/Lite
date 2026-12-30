@@ -4,8 +4,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/nuomiiiii/lite/database/metricstore"
-	"github.com/nuomiiiii/lite/database/models"
+	"github.com/Joan-bbs/lite/database/metricstore"
+	"github.com/Joan-bbs/lite/database/models"
 )
 
 func pingTasksByStringID(taskList []models.PingTask) map[string]models.PingTask {

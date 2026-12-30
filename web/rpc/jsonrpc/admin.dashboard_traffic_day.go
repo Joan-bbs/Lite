@@ -7,11 +7,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/nuomiiiii/lite/database/dbcore"
-	"github.com/nuomiiiii/lite/database/models"
-	"github.com/nuomiiiii/lite/database/trafficledger"
-	"github.com/nuomiiiii/lite/pkg/rpc"
-	publicweb "github.com/nuomiiiii/lite/web/public"
+	"github.com/Joan-bbs/lite/database/dbcore"
+	"github.com/Joan-bbs/lite/database/models"
+	"github.com/Joan-bbs/lite/database/trafficledger"
+	"github.com/Joan-bbs/lite/pkg/rpc"
+	publicweb "github.com/Joan-bbs/lite/web/public"
 )
 
 const dashboardTodayTrafficTTL = 2 * time.Minute

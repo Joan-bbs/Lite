@@ -10,10 +10,10 @@ import (
 	"testing"
 
 	"github.com/gin-gonic/gin"
-	"github.com/nuomiiiii/lite/database/metricstore"
-	"github.com/nuomiiiii/lite/database/models"
-	"github.com/nuomiiiii/lite/pkg/config"
-	installweb "github.com/nuomiiiii/lite/web/install"
+	"github.com/Joan-bbs/lite/database/metricstore"
+	"github.com/Joan-bbs/lite/database/models"
+	"github.com/Joan-bbs/lite/pkg/config"
+	installweb "github.com/Joan-bbs/lite/web/install"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 )

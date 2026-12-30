@@ -9,9 +9,9 @@ import (
 	"testing"
 
 	"github.com/gin-gonic/gin"
-	"github.com/nuomiiiii/lite/pkg/rpc"
-	"github.com/nuomiiiii/lite/web/api"
-	"github.com/nuomiiiii/lite/web/remotectl"
+	"github.com/Joan-bbs/lite/pkg/rpc"
+	"github.com/Joan-bbs/lite/web/api"
+	"github.com/Joan-bbs/lite/web/remotectl"
 )
 
 func TestAuthorizeRejectsAPIKeyPrincipal(t *testing.T) {

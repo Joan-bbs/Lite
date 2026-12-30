@@ -6,11 +6,11 @@ import (
 	"time"
 
 	"github.com/gorilla/websocket"
-	"github.com/nuomiiiii/lite/database/auditlog"
-	"github.com/nuomiiiii/lite/database/clients"
-	v2 "github.com/nuomiiiii/lite/protocol/v2"
-	"github.com/nuomiiiii/lite/utils"
-	agent_runtime "github.com/nuomiiiii/lite/web/agent"
+	"github.com/Joan-bbs/lite/database/auditlog"
+	"github.com/Joan-bbs/lite/database/clients"
+	v2 "github.com/Joan-bbs/lite/protocol/v2"
+	"github.com/Joan-bbs/lite/utils"
+	agent_runtime "github.com/Joan-bbs/lite/web/agent"
 )
 
 const mcpTerminalOutputLimit = 16 << 20

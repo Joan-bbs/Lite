@@ -7,10 +7,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/nuomiiiii/lite/database/models"
-	"github.com/nuomiiiii/lite/database/tasks"
-	v2 "github.com/nuomiiiii/lite/protocol/v2"
-	agent "github.com/nuomiiiii/lite/web/agent"
+	"github.com/Joan-bbs/lite/database/models"
+	"github.com/Joan-bbs/lite/database/tasks"
+	v2 "github.com/Joan-bbs/lite/protocol/v2"
+	agent "github.com/Joan-bbs/lite/web/agent"
 )
 
 var errPersistTerminal = errors.New("persist failed")

@@ -6,9 +6,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/nuomiiiii/lite/database/dbcore"
-	"github.com/nuomiiiii/lite/database/models"
-	"github.com/nuomiiiii/lite/pkg/trafficreset"
+	"github.com/Joan-bbs/lite/database/dbcore"
+	"github.com/Joan-bbs/lite/database/models"
+	"github.com/Joan-bbs/lite/pkg/trafficreset"
 	"gorm.io/gorm"
 )
 

@@ -6,13 +6,13 @@ import (
 	"net"
 	"time"
 
-	"github.com/nuomiiiii/lite/database/dbcore"
-	"github.com/nuomiiiii/lite/database/models"
-	messageevent "github.com/nuomiiiii/lite/database/models/messageEvent"
-	"github.com/nuomiiiii/lite/pkg/config"
-	"github.com/nuomiiiii/lite/utils"
-	"github.com/nuomiiiii/lite/utils/geoip"
-	"github.com/nuomiiiii/lite/utils/messageSender"
+	"github.com/Joan-bbs/lite/database/dbcore"
+	"github.com/Joan-bbs/lite/database/models"
+	messageevent "github.com/Joan-bbs/lite/database/models/messageEvent"
+	"github.com/Joan-bbs/lite/pkg/config"
+	"github.com/Joan-bbs/lite/utils"
+	"github.com/Joan-bbs/lite/utils/geoip"
+	"github.com/Joan-bbs/lite/utils/messageSender"
 )
 
 func GetAllSessions() (sessions []models.Session, err error) {

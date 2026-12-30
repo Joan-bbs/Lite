@@ -13,9 +13,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/nuomiiiii/lite/database/dbcore"
-	"github.com/nuomiiiii/lite/database/models"
-	"github.com/nuomiiiii/lite/utils/instancekey"
+	"github.com/Joan-bbs/lite/database/dbcore"
+	"github.com/Joan-bbs/lite/database/models"
+	"github.com/Joan-bbs/lite/utils/instancekey"
 	"github.com/pquerna/otp"
 	"github.com/pquerna/otp/totp"
 )

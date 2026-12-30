@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/nuomiiiii/lite/database/models"
-	"github.com/nuomiiiii/lite/pkg/metric"
-	v2 "github.com/nuomiiiii/lite/protocol/v2"
+	"github.com/Joan-bbs/lite/database/models"
+	"github.com/Joan-bbs/lite/pkg/metric"
+	v2 "github.com/Joan-bbs/lite/protocol/v2"
 )
 
 func TestDashboardTrafficBatchMatchesPerClientSeries(t *testing.T) {

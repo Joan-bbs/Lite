@@ -3,8 +3,8 @@ package cmd
 import (
 	"os"
 
-	"github.com/nuomiiiii/lite/database/dbcore"
-	"github.com/nuomiiiii/lite/pkg/config"
+	"github.com/Joan-bbs/lite/database/dbcore"
+	"github.com/Joan-bbs/lite/pkg/config"
 	"github.com/spf13/cobra"
 )
 

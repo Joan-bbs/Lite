@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/nuomiiiii/lite/utils/instancekey"
+	"github.com/Joan-bbs/lite/utils/instancekey"
 )
 
 func TestSessionHashIsNotTheCookie(t *testing.T) {

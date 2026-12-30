@@ -8,8 +8,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/nuomiiiii/lite/database/clients"
-	"github.com/nuomiiiii/lite/database/models"
+	"github.com/Joan-bbs/lite/database/clients"
+	"github.com/Joan-bbs/lite/database/models"
 	"golang.org/x/sync/errgroup"
 	"golang.org/x/sync/singleflight"
 )

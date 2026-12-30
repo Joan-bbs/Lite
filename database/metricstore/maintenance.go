@@ -5,7 +5,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/nuomiiiii/lite/pkg/metric"
+	"github.com/Joan-bbs/lite/pkg/metric"
 )
 
 var (

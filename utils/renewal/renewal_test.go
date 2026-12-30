@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/nuomiiiii/lite/database/models"
-	"github.com/nuomiiiii/lite/pkg/expiry"
+	"github.com/Joan-bbs/lite/database/models"
+	"github.com/Joan-bbs/lite/pkg/expiry"
 )
 
 func TestNextExpiryCatchesUpShortCyclesInOneCall(t *testing.T) {

@@ -18,14 +18,14 @@ import (
 	"sync/atomic"
 	"time"
 
-	logger "github.com/nuomiiiii/lite/utils/log"
+	logger "github.com/Joan-bbs/lite/utils/log"
 )
 
 const (
 	returnRouteRuleSchemaVersion      = 1
 	returnRouteRuleExternalPath       = "./data/return-route-signatures.json"
 	returnRouteBGPExternalPath        = "./data/return-route-bgp-prefixes.json"
-	returnRouteBGPDefaultURL          = "https://raw.githubusercontent.com/nuomiiiii/Lite/main/database/tasks/return_route_bgp_prefixes.json"
+	returnRouteBGPDefaultURL          = "https://raw.githubusercontent.com/Joan-bbs/Lite/main/database/tasks/return_route_bgp_prefixes.json"
 	returnRouteRulePollInterval       = 2 * time.Second
 	returnRouteBGPRefreshInterval     = 2 * time.Hour
 	returnRouteRuleMaxSize            = 2 << 20
@@ -342,7 +342,7 @@ func downloadReturnRouteBGPRules(ctx context.Context, url string) ([]byte, error
 	if err != nil {
 		return nil, err
 	}
-	request.Header.Set("User-Agent", "Lite-Return-Route (+https://github.com/nuomiiiii/Lite)")
+	request.Header.Set("User-Agent", "Lite-Return-Route (+https://github.com/Joan-bbs/Lite)")
 	response, err := returnRouteBGPHTTPClient.Do(request)
 	if err != nil {
 		return nil, err

@@ -1,7 +1,7 @@
 package webhook
 
 import (
-	"github.com/nuomiiiii/lite/utils/messageSender/factory"
+	"github.com/Joan-bbs/lite/utils/messageSender/factory"
 )
 
 type Addition struct {

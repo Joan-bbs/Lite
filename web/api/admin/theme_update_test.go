@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/nuomiiiii/lite/pkg/config"
+	"github.com/Joan-bbs/lite/pkg/config"
 	"github.com/stretchr/testify/require"
 )
 

@@ -8,11 +8,11 @@ import (
 	"testing"
 
 	"github.com/gin-gonic/gin"
-	"github.com/nuomiiiii/lite/cmd/flags"
-	"github.com/nuomiiiii/lite/database/dbcore"
-	"github.com/nuomiiiii/lite/pkg/config"
-	"github.com/nuomiiiii/lite/utils/instancekey"
-	"github.com/nuomiiiii/lite/web/api"
+	"github.com/Joan-bbs/lite/cmd/flags"
+	"github.com/Joan-bbs/lite/database/dbcore"
+	"github.com/Joan-bbs/lite/pkg/config"
+	"github.com/Joan-bbs/lite/utils/instancekey"
+	"github.com/Joan-bbs/lite/web/api"
 )
 
 func TestMain(m *testing.M) {

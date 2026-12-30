@@ -1,4 +1,4 @@
-module github.com/nuomiiiii/lite
+module github.com/Joan-bbs/lite
 
 go 1.26.10
 

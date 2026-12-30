@@ -3,7 +3,7 @@ package accounts
 import (
 	"strings"
 
-	"github.com/nuomiiiii/lite/database/dbcore"
+	"github.com/Joan-bbs/lite/database/dbcore"
 )
 
 func hasEncryptedTOTPSecrets() (bool, error) {

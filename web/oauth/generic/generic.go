@@ -9,8 +9,8 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
-	"github.com/nuomiiiii/lite/utils"
-	"github.com/nuomiiiii/lite/web/oauth/factory"
+	"github.com/Joan-bbs/lite/utils"
+	"github.com/Joan-bbs/lite/web/oauth/factory"
 	"github.com/patrickmn/go-cache"
 )
 

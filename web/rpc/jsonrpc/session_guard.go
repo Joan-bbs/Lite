@@ -3,7 +3,7 @@ package jsonrpc
 import (
 	"context"
 
-	"github.com/nuomiiiii/lite/pkg/rpc"
+	"github.com/Joan-bbs/lite/pkg/rpc"
 )
 
 const errAPIKeyAction = "API keys cannot perform this action"

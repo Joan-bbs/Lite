@@ -8,7 +8,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/nuomiiiii/lite/utils/messageSender/factory"
+	"github.com/Joan-bbs/lite/utils/messageSender/factory"
 )
 
 type BarkSender struct {

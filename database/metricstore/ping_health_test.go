@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/nuomiiiii/lite/pkg/metric"
+	"github.com/Joan-bbs/lite/pkg/metric"
 )
 
 func TestPingHealthStatsFromLatencyPoints(t *testing.T) {

@@ -8,10 +8,10 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/go-webauthn/webauthn/protocol"
 	"github.com/go-webauthn/webauthn/webauthn"
-	"github.com/nuomiiiii/lite/database/accounts"
-	"github.com/nuomiiiii/lite/database/auditlog"
-	"github.com/nuomiiiii/lite/web/api"
-	"github.com/nuomiiiii/lite/web/passkey"
+	"github.com/Joan-bbs/lite/database/accounts"
+	"github.com/Joan-bbs/lite/database/auditlog"
+	"github.com/Joan-bbs/lite/web/api"
+	"github.com/Joan-bbs/lite/web/passkey"
 )
 
 func passkeyOptionsThrottled(c *gin.Context) bool {

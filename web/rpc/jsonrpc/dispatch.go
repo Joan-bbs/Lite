@@ -4,9 +4,9 @@ import (
 	"context"
 	"strings"
 
-	"github.com/nuomiiiii/lite/database/accounts"
-	"github.com/nuomiiiii/lite/pkg/config"
-	"github.com/nuomiiiii/lite/pkg/rpc"
+	"github.com/Joan-bbs/lite/database/accounts"
+	"github.com/Joan-bbs/lite/pkg/config"
+	"github.com/Joan-bbs/lite/pkg/rpc"
 )
 
 // privateSiteLoginWhitelist 私有站点模式下仍允许匿名访问的方法白名单。

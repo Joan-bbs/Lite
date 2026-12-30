@@ -8,11 +8,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/nuomiiiii/lite/database/auditlog"
-	"github.com/nuomiiiii/lite/database/billing"
-	"github.com/nuomiiiii/lite/database/clients"
-	"github.com/nuomiiiii/lite/database/dbcore"
-	"github.com/nuomiiiii/lite/pkg/rpc"
+	"github.com/Joan-bbs/lite/database/auditlog"
+	"github.com/Joan-bbs/lite/database/billing"
+	"github.com/Joan-bbs/lite/database/clients"
+	"github.com/Joan-bbs/lite/database/dbcore"
+	"github.com/Joan-bbs/lite/pkg/rpc"
 	"gorm.io/gorm"
 )
 

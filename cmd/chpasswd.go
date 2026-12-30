@@ -3,10 +3,10 @@ package cmd
 import (
 	"os"
 
-	"github.com/nuomiiiii/lite/cmd/flags"
-	"github.com/nuomiiiii/lite/database/accounts"
-	"github.com/nuomiiiii/lite/database/dbcore"
-	"github.com/nuomiiiii/lite/database/models"
+	"github.com/Joan-bbs/lite/cmd/flags"
+	"github.com/Joan-bbs/lite/database/accounts"
+	"github.com/Joan-bbs/lite/database/dbcore"
+	"github.com/Joan-bbs/lite/database/models"
 	"github.com/spf13/cobra"
 )
 

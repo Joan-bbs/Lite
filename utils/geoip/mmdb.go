@@ -10,9 +10,9 @@ import (
 	"sync"
 	"time"
 
-	logger "github.com/nuomiiiii/lite/utils/log"
+	logger "github.com/Joan-bbs/lite/utils/log"
 
-	"github.com/nuomiiiii/lite/database/auditlog"
+	"github.com/Joan-bbs/lite/database/auditlog"
 	"github.com/oschwald/maxminddb-golang"
 )
 

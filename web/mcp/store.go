@@ -7,12 +7,12 @@ import (
 	"sync"
 	"time"
 
-	"github.com/nuomiiiii/lite/database/accounts"
-	"github.com/nuomiiiii/lite/database/dbcore"
-	"github.com/nuomiiiii/lite/database/models"
-	v2 "github.com/nuomiiiii/lite/protocol/v2"
-	"github.com/nuomiiiii/lite/web/api/remote"
-	"github.com/nuomiiiii/lite/web/remotectl"
+	"github.com/Joan-bbs/lite/database/accounts"
+	"github.com/Joan-bbs/lite/database/dbcore"
+	"github.com/Joan-bbs/lite/database/models"
+	v2 "github.com/Joan-bbs/lite/protocol/v2"
+	"github.com/Joan-bbs/lite/web/api/remote"
+	"github.com/Joan-bbs/lite/web/remotectl"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )

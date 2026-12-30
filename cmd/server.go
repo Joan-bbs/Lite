@@ -4,9 +4,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/nuomiiiii/lite/cmd/flags"
-	"github.com/nuomiiiii/lite/database/dbcore"
-	logger "github.com/nuomiiiii/lite/utils/log"
+	"github.com/Joan-bbs/lite/cmd/flags"
+	"github.com/Joan-bbs/lite/database/dbcore"
+	logger "github.com/Joan-bbs/lite/utils/log"
 	"github.com/spf13/cobra"
 )
 

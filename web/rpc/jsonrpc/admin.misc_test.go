@@ -6,12 +6,12 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/nuomiiiii/lite/cmd/flags"
-	"github.com/nuomiiiii/lite/database/metricstore"
-	"github.com/nuomiiiii/lite/pkg/config"
-	"github.com/nuomiiiii/lite/pkg/rpc"
-	"github.com/nuomiiiii/lite/utils/instancekey"
-	"github.com/nuomiiiii/lite/web/passkey"
+	"github.com/Joan-bbs/lite/cmd/flags"
+	"github.com/Joan-bbs/lite/database/metricstore"
+	"github.com/Joan-bbs/lite/pkg/config"
+	"github.com/Joan-bbs/lite/pkg/rpc"
+	"github.com/Joan-bbs/lite/utils/instancekey"
+	"github.com/Joan-bbs/lite/web/passkey"
 )
 
 func TestMain(m *testing.M) {

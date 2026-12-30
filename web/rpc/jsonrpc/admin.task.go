@@ -4,9 +4,9 @@ import (
 	"context"
 	"strings"
 
-	"github.com/nuomiiiii/lite/database/models"
-	"github.com/nuomiiiii/lite/database/tasks"
-	"github.com/nuomiiiii/lite/pkg/rpc"
+	"github.com/Joan-bbs/lite/database/models"
+	"github.com/Joan-bbs/lite/database/tasks"
+	"github.com/Joan-bbs/lite/pkg/rpc"
 )
 
 // admin.task.go

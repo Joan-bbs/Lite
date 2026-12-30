@@ -2,7 +2,7 @@ package jsonrpc
 
 import (
 	"github.com/gin-gonic/gin"
-	"github.com/nuomiiiii/lite/database/models"
+	"github.com/Joan-bbs/lite/database/models"
 )
 
 func clientWithoutToken(client models.Client) models.Client {

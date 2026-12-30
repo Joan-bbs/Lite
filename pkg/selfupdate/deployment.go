@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/nuomiiiii/lite/cmd/flags"
+	"github.com/Joan-bbs/lite/cmd/flags"
 )
 
 const (

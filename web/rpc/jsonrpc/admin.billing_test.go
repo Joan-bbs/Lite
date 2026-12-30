@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/nuomiiiii/lite/database/billing"
-	"github.com/nuomiiiii/lite/pkg/rpc"
+	"github.com/Joan-bbs/lite/database/billing"
+	"github.com/Joan-bbs/lite/pkg/rpc"
 )
 
 func TestBillingInputErrorsMapToHTTPBadRequest(t *testing.T) {

@@ -12,8 +12,8 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
-	"github.com/nuomiiiii/lite/database/models"
-	"github.com/nuomiiiii/lite/web/remotectl"
+	"github.com/Joan-bbs/lite/database/models"
+	"github.com/Joan-bbs/lite/web/remotectl"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"

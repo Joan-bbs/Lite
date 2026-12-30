@@ -9,12 +9,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/nuomiiiii/lite/database/clients"
-	"github.com/nuomiiiii/lite/database/metricstore"
-	"github.com/nuomiiiii/lite/database/models"
-	"github.com/nuomiiiii/lite/database/tasks"
-	"github.com/nuomiiiii/lite/pkg/metric"
-	"github.com/nuomiiiii/lite/pkg/rpc"
+	"github.com/Joan-bbs/lite/database/clients"
+	"github.com/Joan-bbs/lite/database/metricstore"
+	"github.com/Joan-bbs/lite/database/models"
+	"github.com/Joan-bbs/lite/database/tasks"
+	"github.com/Joan-bbs/lite/pkg/metric"
+	"github.com/Joan-bbs/lite/pkg/rpc"
 )
 
 const defaultMetricQueryPoints = 500

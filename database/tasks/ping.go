@@ -7,12 +7,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/nuomiiiii/lite/database/dbcore"
-	"github.com/nuomiiiii/lite/database/metricstore"
-	"github.com/nuomiiiii/lite/database/models"
-	"github.com/nuomiiiii/lite/database/notificationdefaults"
-	"github.com/nuomiiiii/lite/utils"
-	logger "github.com/nuomiiiii/lite/utils/log"
+	"github.com/Joan-bbs/lite/database/dbcore"
+	"github.com/Joan-bbs/lite/database/metricstore"
+	"github.com/Joan-bbs/lite/database/models"
+	"github.com/Joan-bbs/lite/database/notificationdefaults"
+	"github.com/Joan-bbs/lite/utils"
+	logger "github.com/Joan-bbs/lite/utils/log"
 	"gorm.io/gorm"
 )
 

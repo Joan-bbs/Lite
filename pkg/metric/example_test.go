@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/nuomiiiii/lite/pkg/metric"
+	"github.com/Joan-bbs/lite/pkg/metric"
 )
 
 // Example_rollupTags demonstrates tagged rollups with automatic series routing.

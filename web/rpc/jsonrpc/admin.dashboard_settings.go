@@ -8,11 +8,11 @@ import (
 
 	"time"
 
-	"github.com/nuomiiiii/lite/database/auditlog"
-	"github.com/nuomiiiii/lite/pkg/config"
-	"github.com/nuomiiiii/lite/pkg/rpc"
-	"github.com/nuomiiiii/lite/pkg/timeutil"
-	"github.com/nuomiiiii/lite/pkg/trafficreset"
+	"github.com/Joan-bbs/lite/database/auditlog"
+	"github.com/Joan-bbs/lite/pkg/config"
+	"github.com/Joan-bbs/lite/pkg/rpc"
+	"github.com/Joan-bbs/lite/pkg/timeutil"
+	"github.com/Joan-bbs/lite/pkg/trafficreset"
 )
 
 const (

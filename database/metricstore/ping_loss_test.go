@@ -3,7 +3,7 @@ package metricstore
 import (
 	"testing"
 
-	"github.com/nuomiiiii/lite/pkg/metric"
+	"github.com/Joan-bbs/lite/pkg/metric"
 )
 
 func TestPingLossStatsFromPoints(t *testing.T) {

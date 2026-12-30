@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	v2 "github.com/nuomiiiii/lite/protocol/v2"
-	"github.com/nuomiiiii/lite/web/connection"
+	v2 "github.com/Joan-bbs/lite/protocol/v2"
+	"github.com/Joan-bbs/lite/web/connection"
 )
 
 func TestRecordReportKeepsLatestAndShortRecentWindow(t *testing.T) {

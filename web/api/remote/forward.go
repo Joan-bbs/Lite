@@ -6,8 +6,8 @@ import (
 	"time"
 
 	"github.com/gorilla/websocket"
-	"github.com/nuomiiiii/lite/database/auditlog"
-	"github.com/nuomiiiii/lite/database/clients"
+	"github.com/Joan-bbs/lite/database/auditlog"
+	"github.com/Joan-bbs/lite/database/clients"
 )
 
 func forwardSession(session *remoteSession) {

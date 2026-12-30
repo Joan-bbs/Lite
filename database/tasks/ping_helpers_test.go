@@ -1,7 +1,7 @@
 package tasks
 
 import (
-	"github.com/nuomiiiii/lite/database/models"
+	"github.com/Joan-bbs/lite/database/models"
 	"gorm.io/gorm"
 )
 

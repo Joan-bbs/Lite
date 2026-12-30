@@ -3,7 +3,7 @@ package trafficledger
 import (
 	"time"
 
-	"github.com/nuomiiiii/lite/database/models"
+	"github.com/Joan-bbs/lite/database/models"
 )
 
 func trafficCycleInclusiveEnd(start time.Time, resetDay int) time.Time {

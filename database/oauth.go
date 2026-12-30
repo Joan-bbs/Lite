@@ -1,8 +1,8 @@
 package database
 
 import (
-	"github.com/nuomiiiii/lite/database/dbcore"
-	"github.com/nuomiiiii/lite/database/models"
+	"github.com/Joan-bbs/lite/database/dbcore"
+	"github.com/Joan-bbs/lite/database/models"
 )
 
 func GetOidcConfigByName(name string) (*models.OidcProvider, error) {

@@ -7,10 +7,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/nuomiiiii/lite/database/models"
-	v2 "github.com/nuomiiiii/lite/protocol/v2"
-	agent_runtime "github.com/nuomiiiii/lite/web/agent"
-	"github.com/nuomiiiii/lite/web/api/remote"
+	"github.com/Joan-bbs/lite/database/models"
+	v2 "github.com/Joan-bbs/lite/protocol/v2"
+	agent_runtime "github.com/Joan-bbs/lite/web/agent"
+	"github.com/Joan-bbs/lite/web/api/remote"
 	"gorm.io/gorm"
 )
 

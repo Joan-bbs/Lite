@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"net/url"
 
-	"github.com/nuomiiiii/lite/utils/messageSender/factory"
+	"github.com/Joan-bbs/lite/utils/messageSender/factory"
 )
 
 type TelegramSender struct {

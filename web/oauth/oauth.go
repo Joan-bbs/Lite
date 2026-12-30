@@ -5,12 +5,12 @@ import (
 	"fmt"
 	"sync"
 
-	logger "github.com/nuomiiiii/lite/utils/log"
+	logger "github.com/Joan-bbs/lite/utils/log"
 
-	"github.com/nuomiiiii/lite/database"
-	"github.com/nuomiiiii/lite/database/models"
-	"github.com/nuomiiiii/lite/pkg/config"
-	"github.com/nuomiiiii/lite/web/oauth/factory"
+	"github.com/Joan-bbs/lite/database"
+	"github.com/Joan-bbs/lite/database/models"
+	"github.com/Joan-bbs/lite/pkg/config"
+	"github.com/Joan-bbs/lite/web/oauth/factory"
 )
 
 var (

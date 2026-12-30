@@ -10,7 +10,7 @@ import (
 	"strings"
 
 	"github.com/dop251/goja"
-	"github.com/nuomiiiii/lite/utils/messageSender/outboundhttp"
+	"github.com/Joan-bbs/lite/utils/messageSender/outboundhttp"
 )
 
 // createFetchFunction 创建一个 fetch API 实现

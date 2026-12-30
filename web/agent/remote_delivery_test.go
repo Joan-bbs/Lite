@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	v2 "github.com/nuomiiiii/lite/protocol/v2"
+	v2 "github.com/Joan-bbs/lite/protocol/v2"
 )
 
 func TestGuardRemoteDeliveryRefusesWhenDisabled(t *testing.T) {

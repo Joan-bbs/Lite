@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/nuomiiiii/lite/utils/cloudflared"
+	"github.com/Joan-bbs/lite/utils/cloudflared"
 )
 
 func TestDockerfileDoesNotBundleCloudflared(t *testing.T) {

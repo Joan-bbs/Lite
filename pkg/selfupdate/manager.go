@@ -15,7 +15,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/nuomiiiii/lite/utils"
+	"github.com/Joan-bbs/lite/utils"
 )
 
 const (

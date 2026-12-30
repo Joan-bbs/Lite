@@ -7,13 +7,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/nuomiiiii/lite/database/alertsilence"
-	"github.com/nuomiiiii/lite/database/dbcore"
-	"github.com/nuomiiiii/lite/database/models"
-	messageevent "github.com/nuomiiiii/lite/database/models/messageEvent"
-	v2 "github.com/nuomiiiii/lite/protocol/v2"
-	"github.com/nuomiiiii/lite/utils"
-	"github.com/nuomiiiii/lite/utils/messageSender"
+	"github.com/Joan-bbs/lite/database/alertsilence"
+	"github.com/Joan-bbs/lite/database/dbcore"
+	"github.com/Joan-bbs/lite/database/models"
+	messageevent "github.com/Joan-bbs/lite/database/models/messageEvent"
+	v2 "github.com/Joan-bbs/lite/protocol/v2"
+	"github.com/Joan-bbs/lite/utils"
+	"github.com/Joan-bbs/lite/utils/messageSender"
 	"gorm.io/gorm"
 )
 

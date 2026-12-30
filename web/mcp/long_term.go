@@ -5,8 +5,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/nuomiiiii/lite/database/accounts"
-	"github.com/nuomiiiii/lite/database/models"
+	"github.com/Joan-bbs/lite/database/accounts"
+	"github.com/Joan-bbs/lite/database/models"
 	"gorm.io/gorm"
 )
 

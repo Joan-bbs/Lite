@@ -7,9 +7,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/nuomiiiii/lite/database/models"
-	"github.com/nuomiiiii/lite/pkg/config"
-	logger "github.com/nuomiiiii/lite/utils/log"
+	"github.com/Joan-bbs/lite/database/models"
+	"github.com/Joan-bbs/lite/pkg/config"
+	logger "github.com/Joan-bbs/lite/utils/log"
 )
 
 const (

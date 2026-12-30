@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/nuomiiiii/lite/utils/messageSender/factory"
+	"github.com/Joan-bbs/lite/utils/messageSender/factory"
 )
 
 func LoadProvider(name string, addition string) error {

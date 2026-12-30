@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/nuomiiiii/lite/database/billing"
-	"github.com/nuomiiiii/lite/database/models"
-	"github.com/nuomiiiii/lite/pkg/expiry"
+	"github.com/Joan-bbs/lite/database/billing"
+	"github.com/Joan-bbs/lite/database/models"
+	"github.com/Joan-bbs/lite/pkg/expiry"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gorm.io/driver/sqlite"

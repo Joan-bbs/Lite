@@ -1,7 +1,7 @@
 package cmd
 
 import (
-	logger "github.com/nuomiiiii/lite/utils/log"
+	logger "github.com/Joan-bbs/lite/utils/log"
 )
 
 func reportTransparentHugePages() {

@@ -15,8 +15,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/nuomiiiii/lite/pkg/config"
-	"github.com/nuomiiiii/lite/utils/secureconfig"
+	"github.com/Joan-bbs/lite/pkg/config"
+	"github.com/Joan-bbs/lite/utils/secureconfig"
 )
 
 type RuntimeStatus struct {

@@ -3,7 +3,7 @@ package clients
 import (
 	"time"
 
-	"github.com/nuomiiiii/lite/database/billing"
+	"github.com/Joan-bbs/lite/database/billing"
 	"gorm.io/gorm"
 )
 

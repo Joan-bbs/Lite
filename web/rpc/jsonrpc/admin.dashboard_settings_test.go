@@ -4,10 +4,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/nuomiiiii/lite/database/models"
-	"github.com/nuomiiiii/lite/pkg/rpc"
-	v2 "github.com/nuomiiiii/lite/protocol/v2"
-	agent_runtime "github.com/nuomiiiii/lite/web/agent"
+	"github.com/Joan-bbs/lite/database/models"
+	"github.com/Joan-bbs/lite/pkg/rpc"
+	v2 "github.com/Joan-bbs/lite/protocol/v2"
+	agent_runtime "github.com/Joan-bbs/lite/web/agent"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

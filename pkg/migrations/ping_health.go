@@ -3,8 +3,8 @@ package migrations
 import (
 	"fmt"
 
-	"github.com/nuomiiiii/lite/database/models"
-	appconfig "github.com/nuomiiiii/lite/pkg/config"
+	"github.com/Joan-bbs/lite/database/models"
+	appconfig "github.com/Joan-bbs/lite/pkg/config"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )

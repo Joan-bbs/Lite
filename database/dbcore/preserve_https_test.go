@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/nuomiiiii/lite/cmd/flags"
-	"github.com/nuomiiiii/lite/pkg/config"
+	"github.com/Joan-bbs/lite/cmd/flags"
+	"github.com/Joan-bbs/lite/pkg/config"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 )

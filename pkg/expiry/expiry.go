@@ -9,7 +9,7 @@ import (
 
 	_ "time/tzdata"
 
-	"github.com/nuomiiiii/lite/pkg/timeutil"
+	"github.com/Joan-bbs/lite/pkg/timeutil"
 )
 
 const (

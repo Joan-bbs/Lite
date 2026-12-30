@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/nuomiiiii/lite/pkg/metric"
+	"github.com/Joan-bbs/lite/pkg/metric"
 )
 
 func Compact(ctx context.Context, now time.Time) (int, error) {

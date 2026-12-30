@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	v2 "github.com/nuomiiiii/lite/protocol/v2"
-	agent "github.com/nuomiiiii/lite/web/agent"
+	v2 "github.com/Joan-bbs/lite/protocol/v2"
+	agent "github.com/Joan-bbs/lite/web/agent"
 )
 
 func TestBindIsVisibleBeforeEnqueueAndCancelRemovesIt(t *testing.T) {

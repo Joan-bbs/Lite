@@ -6,8 +6,8 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/nuomiiiii/lite/pkg/config"
-	logger "github.com/nuomiiiii/lite/utils/log"
+	"github.com/Joan-bbs/lite/pkg/config"
+	logger "github.com/Joan-bbs/lite/utils/log"
 	"github.com/patrickmn/go-cache"
 )
 

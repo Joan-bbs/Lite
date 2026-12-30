@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/nuomiiiii/lite/pkg/metric"
+	"github.com/Joan-bbs/lite/pkg/metric"
 )
 
 // PingHealthStats is the reusable ping window summary. Failed samples stored

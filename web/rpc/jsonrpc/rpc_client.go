@@ -3,7 +3,7 @@ package jsonrpc
 import (
 	"encoding/json"
 
-	"github.com/nuomiiiii/lite/database/models"
+	"github.com/Joan-bbs/lite/database/models"
 )
 
 // rpcClient is the public RPC node payload. MCP capability flags stay on

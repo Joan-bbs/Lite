@@ -8,7 +8,7 @@ import (
 	"time"
 
 	"github.com/gorilla/websocket"
-	"github.com/nuomiiiii/lite/web/connection"
+	"github.com/Joan-bbs/lite/web/connection"
 )
 
 func TestProductionIdleTimeoutIgnoresReportAndProbeSchedules(t *testing.T) {

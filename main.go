@@ -4,9 +4,9 @@ import (
 	"log/slog"
 	"os"
 
-	"github.com/nuomiiiii/lite/cmd"
-	"github.com/nuomiiiii/lite/utils"
-	logger "github.com/nuomiiiii/lite/utils/log"
+	"github.com/Joan-bbs/lite/cmd"
+	"github.com/Joan-bbs/lite/utils"
+	logger "github.com/Joan-bbs/lite/utils/log"
 )
 
 func main() {

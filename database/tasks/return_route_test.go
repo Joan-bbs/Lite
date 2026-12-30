@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/nuomiiiii/lite/database/models"
-	"github.com/nuomiiiii/lite/utils"
+	"github.com/Joan-bbs/lite/database/models"
+	"github.com/Joan-bbs/lite/utils"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"

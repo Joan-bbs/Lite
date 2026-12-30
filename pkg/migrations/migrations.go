@@ -9,11 +9,11 @@ import (
 	"strings"
 	"time"
 
-	logger "github.com/nuomiiiii/lite/utils/log"
+	logger "github.com/Joan-bbs/lite/utils/log"
 
-	"github.com/nuomiiiii/lite/database/models"
-	appconfig "github.com/nuomiiiii/lite/pkg/config"
-	"github.com/nuomiiiii/lite/pkg/trafficreset"
+	"github.com/Joan-bbs/lite/database/models"
+	appconfig "github.com/Joan-bbs/lite/pkg/config"
+	"github.com/Joan-bbs/lite/pkg/trafficreset"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )

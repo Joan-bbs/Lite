@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/nuomiiiii/lite/database/models"
-	v2 "github.com/nuomiiiii/lite/protocol/v2"
+	"github.com/Joan-bbs/lite/database/models"
+	v2 "github.com/Joan-bbs/lite/protocol/v2"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"

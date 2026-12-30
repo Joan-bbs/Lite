@@ -4,7 +4,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/nuomiiiii/lite/utils/instancekey"
+	"github.com/Joan-bbs/lite/utils/instancekey"
 )
 
 func TestMain(m *testing.M) {

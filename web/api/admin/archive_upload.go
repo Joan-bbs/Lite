@@ -7,11 +7,11 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
-	"github.com/nuomiiiii/lite/pkg/rpc"
-	logger "github.com/nuomiiiii/lite/utils/log"
-	"github.com/nuomiiiii/lite/web/api"
-	"github.com/nuomiiiii/lite/web/backup"
-	"github.com/nuomiiiii/lite/web/upload"
+	"github.com/Joan-bbs/lite/pkg/rpc"
+	logger "github.com/Joan-bbs/lite/utils/log"
+	"github.com/Joan-bbs/lite/web/api"
+	"github.com/Joan-bbs/lite/web/backup"
+	"github.com/Joan-bbs/lite/web/upload"
 )
 
 var (

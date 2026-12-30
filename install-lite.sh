@@ -31,7 +31,7 @@ BINARY_PATH="$INSTALL_DIR/Lite"
 ENV_FILE="$INSTALL_DIR/lite.env"
 DEFAULT_PORT="27777"
 LISTEN_PORT=""
-REPO="nuomiiiii/lite"
+REPO="Joan-bbs/lite"
 CHANNEL="stable"
 TUI_TOOL=""
 SERVICE_MANAGER=""
@@ -142,7 +142,7 @@ show_banner() {
     clear 2>/dev/null || true
     echo "=============================================================="
     echo "            轻量.Lite Monitoring System Installer"
-    echo "       https://github.com/nuomiiiii/lite"
+    echo "       https://github.com/Joan-bbs/lite"
     echo "=============================================================="
     echo
 }

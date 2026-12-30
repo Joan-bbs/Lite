@@ -7,8 +7,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/nuomiiiii/lite/cmd/flags"
-	logger "github.com/nuomiiiii/lite/utils/log"
+	"github.com/Joan-bbs/lite/cmd/flags"
+	logger "github.com/Joan-bbs/lite/utils/log"
 )
 
 const (

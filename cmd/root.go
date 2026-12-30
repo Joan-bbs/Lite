@@ -5,7 +5,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/nuomiiiii/lite/cmd/flags"
+	"github.com/Joan-bbs/lite/cmd/flags"
 
 	"github.com/spf13/cobra"
 )

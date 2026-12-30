@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/nuomiiiii/lite/utils/messageSender/factory"
+	"github.com/Joan-bbs/lite/utils/messageSender/factory"
 )
 
 // ServerChanTurboSender 为 Server酱 Turbo 推送实现

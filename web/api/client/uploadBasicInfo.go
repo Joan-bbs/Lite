@@ -3,9 +3,9 @@ package client
 import (
 	"net"
 
-	"github.com/nuomiiiii/lite/database/clients"
-	"github.com/nuomiiiii/lite/pkg/config"
-	"github.com/nuomiiiii/lite/utils/geoip"
+	"github.com/Joan-bbs/lite/database/clients"
+	"github.com/Joan-bbs/lite/pkg/config"
+	"github.com/Joan-bbs/lite/utils/geoip"
 )
 
 func getClientIPType(ip net.IP) int {

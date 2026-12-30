@@ -1,7 +1,7 @@
 package notifier
 
 import (
-	"github.com/nuomiiiii/lite/database/trafficledger"
+	"github.com/Joan-bbs/lite/database/trafficledger"
 )
 
 func sumTrafficDeltas(records []trafficDeltaRecord, previous *trafficDeltaRecord) (int64, int64) {

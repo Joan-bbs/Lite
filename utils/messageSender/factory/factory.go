@@ -1,9 +1,9 @@
 package factory
 
 import (
-	logger "github.com/nuomiiiii/lite/utils/log"
+	logger "github.com/Joan-bbs/lite/utils/log"
 
-	"github.com/nuomiiiii/lite/utils/item"
+	"github.com/Joan-bbs/lite/utils/item"
 )
 
 var (

@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
-	logger "github.com/nuomiiiii/lite/utils/log"
+	logger "github.com/Joan-bbs/lite/utils/log"
 
-	appconfig "github.com/nuomiiiii/lite/pkg/config"
+	appconfig "github.com/Joan-bbs/lite/pkg/config"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )

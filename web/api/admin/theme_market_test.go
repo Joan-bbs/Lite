@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/nuomiiiii/lite/pkg/themehttp"
+	"github.com/Joan-bbs/lite/pkg/themehttp"
 )
 
 func TestParseThemeMarketCatalogShapes(t *testing.T) {

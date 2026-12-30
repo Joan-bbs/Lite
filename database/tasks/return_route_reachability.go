@@ -8,12 +8,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/nuomiiiii/lite/database/dbcore"
-	"github.com/nuomiiiii/lite/database/metricstore"
-	"github.com/nuomiiiii/lite/database/models"
-	messageevent "github.com/nuomiiiii/lite/database/models/messageEvent"
-	"github.com/nuomiiiii/lite/utils"
-	"github.com/nuomiiiii/lite/utils/messageSender"
+	"github.com/Joan-bbs/lite/database/dbcore"
+	"github.com/Joan-bbs/lite/database/metricstore"
+	"github.com/Joan-bbs/lite/database/models"
+	messageevent "github.com/Joan-bbs/lite/database/models/messageEvent"
+	"github.com/Joan-bbs/lite/utils"
+	"github.com/Joan-bbs/lite/utils/messageSender"
 	"gorm.io/gorm"
 )
 

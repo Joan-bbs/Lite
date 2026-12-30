@@ -3,8 +3,8 @@ package clipboard
 import (
 	"time"
 
-	"github.com/nuomiiiii/lite/database/dbcore"
-	"github.com/nuomiiiii/lite/database/models"
+	"github.com/Joan-bbs/lite/database/dbcore"
+	"github.com/Joan-bbs/lite/database/models"
 )
 
 // CreateClipboard 创建剪贴板记录

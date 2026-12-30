@@ -3,8 +3,8 @@ package admin
 import (
 	"strings"
 
-	"github.com/nuomiiiii/lite/pkg/config"
-	"github.com/nuomiiiii/lite/pkg/themehttp"
+	"github.com/Joan-bbs/lite/pkg/config"
+	"github.com/Joan-bbs/lite/pkg/themehttp"
 )
 
 func loadGitHubProxy() string {

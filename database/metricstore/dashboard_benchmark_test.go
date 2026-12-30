@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/nuomiiiii/lite/pkg/metric"
+	"github.com/Joan-bbs/lite/pkg/metric"
 )
 
 var dashboardTrafficBenchmarkRecords int

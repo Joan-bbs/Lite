@@ -4,7 +4,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/nuomiiiii/lite/pkg/metric"
+	"github.com/Joan-bbs/lite/pkg/metric"
 )
 
 // CompactStepInterval is the cadence used by the scheduled incremental

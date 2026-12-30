@@ -4,13 +4,13 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/nuomiiiii/lite/database/clients"
-	"github.com/nuomiiiii/lite/database/models"
-	messageevent "github.com/nuomiiiii/lite/database/models/messageEvent"
-	"github.com/nuomiiiii/lite/pkg/config"
-	"github.com/nuomiiiii/lite/pkg/expiry"
-	"github.com/nuomiiiii/lite/utils/messageSender"
-	"github.com/nuomiiiii/lite/utils/renewal"
+	"github.com/Joan-bbs/lite/database/clients"
+	"github.com/Joan-bbs/lite/database/models"
+	messageevent "github.com/Joan-bbs/lite/database/models/messageEvent"
+	"github.com/Joan-bbs/lite/pkg/config"
+	"github.com/Joan-bbs/lite/pkg/expiry"
+	"github.com/Joan-bbs/lite/utils/messageSender"
+	"github.com/Joan-bbs/lite/utils/renewal"
 )
 
 func CheckExpireScheduledWork() {

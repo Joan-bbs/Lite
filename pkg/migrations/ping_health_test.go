@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/nuomiiiii/lite/database/models"
-	appconfig "github.com/nuomiiiii/lite/pkg/config"
+	"github.com/Joan-bbs/lite/database/models"
+	appconfig "github.com/Joan-bbs/lite/pkg/config"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 )

@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/nuomiiiii/lite/database/metricstore"
-	v2 "github.com/nuomiiiii/lite/protocol/v2"
+	"github.com/Joan-bbs/lite/database/metricstore"
+	v2 "github.com/Joan-bbs/lite/protocol/v2"
 )
 
 func TestRemoveMCPWorkEventsByLeaseIDLeavesOtherGrantsAndCancels(t *testing.T) {

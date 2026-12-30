@@ -6,7 +6,7 @@ import (
 	"math/big"
 	"time"
 
-	"github.com/nuomiiiii/lite/database/models"
+	"github.com/Joan-bbs/lite/database/models"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )

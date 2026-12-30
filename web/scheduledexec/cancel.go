@@ -3,9 +3,9 @@ package scheduledexec
 import (
 	"errors"
 
-	"github.com/nuomiiiii/lite/database/tasks"
-	v2 "github.com/nuomiiiii/lite/protocol/v2"
-	agent "github.com/nuomiiiii/lite/web/agent"
+	"github.com/Joan-bbs/lite/database/tasks"
+	v2 "github.com/Joan-bbs/lite/protocol/v2"
+	agent "github.com/Joan-bbs/lite/web/agent"
 )
 
 var loadScheduledExecTaskIDs = tasks.ScheduledExecTaskIDs

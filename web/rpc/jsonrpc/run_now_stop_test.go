@@ -5,10 +5,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/nuomiiiii/lite/database/models"
-	"github.com/nuomiiiii/lite/pkg/rpc"
-	"github.com/nuomiiiii/lite/web/remotectl"
-	"github.com/nuomiiiii/lite/web/scheduledexec"
+	"github.com/Joan-bbs/lite/database/models"
+	"github.com/Joan-bbs/lite/pkg/rpc"
+	"github.com/Joan-bbs/lite/web/remotectl"
+	"github.com/Joan-bbs/lite/web/scheduledexec"
 )
 
 func TestInFlightRunNowAfterDisableDoesNotDeliver(t *testing.T) {

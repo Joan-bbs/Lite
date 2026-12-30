@@ -7,7 +7,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/nuomiiiii/lite/pkg/config"
+	"github.com/Joan-bbs/lite/pkg/config"
 )
 
 func SplitAllowlist(raw string) []string {

@@ -5,9 +5,9 @@ import (
 	"math"
 	"time"
 
-	"github.com/nuomiiiii/lite/database/dbcore"
-	"github.com/nuomiiiii/lite/database/models"
-	v2 "github.com/nuomiiiii/lite/protocol/v2"
+	"github.com/Joan-bbs/lite/database/dbcore"
+	"github.com/Joan-bbs/lite/database/models"
+	v2 "github.com/Joan-bbs/lite/protocol/v2"
 	"gorm.io/gorm"
 )
 

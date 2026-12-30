@@ -2,15 +2,15 @@ package router
 
 import (
 	"github.com/gin-gonic/gin"
-	"github.com/nuomiiiii/lite/web/api"
-	"github.com/nuomiiiii/lite/web/api/admin"
-	"github.com/nuomiiiii/lite/web/api/client"
-	public_api "github.com/nuomiiiii/lite/web/api/public"
-	"github.com/nuomiiiii/lite/web/api/remote"
-	installweb "github.com/nuomiiiii/lite/web/install"
-	"github.com/nuomiiiii/lite/web/mcp"
-	"github.com/nuomiiiii/lite/web/public"
-	jsonRpc "github.com/nuomiiiii/lite/web/rpc/jsonrpc"
+	"github.com/Joan-bbs/lite/web/api"
+	"github.com/Joan-bbs/lite/web/api/admin"
+	"github.com/Joan-bbs/lite/web/api/client"
+	public_api "github.com/Joan-bbs/lite/web/api/public"
+	"github.com/Joan-bbs/lite/web/api/remote"
+	installweb "github.com/Joan-bbs/lite/web/install"
+	"github.com/Joan-bbs/lite/web/mcp"
+	"github.com/Joan-bbs/lite/web/public"
+	jsonRpc "github.com/Joan-bbs/lite/web/rpc/jsonrpc"
 )
 
 // Register binds all HTTP, WebSocket, JSON-RPC and static frontend routes.

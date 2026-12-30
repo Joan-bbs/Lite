@@ -11,11 +11,11 @@ import (
 	"sync/atomic"
 	"time"
 
-	logger "github.com/nuomiiiii/lite/utils/log"
+	logger "github.com/Joan-bbs/lite/utils/log"
 
-	"github.com/nuomiiiii/lite/database/models"
-	"github.com/nuomiiiii/lite/pkg/metric"
-	v2 "github.com/nuomiiiii/lite/protocol/v2"
+	"github.com/Joan-bbs/lite/database/models"
+	"github.com/Joan-bbs/lite/pkg/metric"
+	v2 "github.com/Joan-bbs/lite/protocol/v2"
 )
 
 type reportTrafficState struct {

@@ -5,12 +5,12 @@ import (
 	"net/url"
 
 	"github.com/gin-gonic/gin"
-	"github.com/nuomiiiii/lite/database/accounts"
-	"github.com/nuomiiiii/lite/database/auditlog"
-	"github.com/nuomiiiii/lite/pkg/config"
-	"github.com/nuomiiiii/lite/utils"
-	"github.com/nuomiiiii/lite/web/oauth"
-	"github.com/nuomiiiii/lite/web/passkey"
+	"github.com/Joan-bbs/lite/database/accounts"
+	"github.com/Joan-bbs/lite/database/auditlog"
+	"github.com/Joan-bbs/lite/pkg/config"
+	"github.com/Joan-bbs/lite/utils"
+	"github.com/Joan-bbs/lite/web/oauth"
+	"github.com/Joan-bbs/lite/web/passkey"
 )
 
 // /api/oauth

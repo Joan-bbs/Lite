@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/nuomiiiii/lite/database/models"
-	appconfig "github.com/nuomiiiii/lite/pkg/config"
-	"github.com/nuomiiiii/lite/pkg/expiry"
+	"github.com/Joan-bbs/lite/database/models"
+	appconfig "github.com/Joan-bbs/lite/pkg/config"
+	"github.com/Joan-bbs/lite/pkg/expiry"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 )

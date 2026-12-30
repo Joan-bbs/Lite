@@ -4,9 +4,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/nuomiiiii/lite/utils/notifier"
-	agent_runtime "github.com/nuomiiiii/lite/web/agent"
-	"github.com/nuomiiiii/lite/web/connection"
+	"github.com/Joan-bbs/lite/utils/notifier"
+	agent_runtime "github.com/Joan-bbs/lite/web/agent"
+	"github.com/Joan-bbs/lite/web/connection"
 )
 
 const (

@@ -16,7 +16,7 @@ import (
 	"testing"
 
 	_ "github.com/mattn/go-sqlite3"
-	"github.com/nuomiiiii/lite/utils/instancekey"
+	"github.com/Joan-bbs/lite/utils/instancekey"
 )
 
 func validInstanceKey(t *testing.T) (string, []byte) {

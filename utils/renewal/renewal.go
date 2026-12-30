@@ -5,13 +5,13 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/nuomiiiii/lite/database/auditlog"
-	"github.com/nuomiiiii/lite/database/clients"
-	"github.com/nuomiiiii/lite/database/models"
-	messageevent "github.com/nuomiiiii/lite/database/models/messageEvent"
-	"github.com/nuomiiiii/lite/pkg/expiry"
-	"github.com/nuomiiiii/lite/utils/messageSender"
-	agent_runtime "github.com/nuomiiiii/lite/web/agent"
+	"github.com/Joan-bbs/lite/database/auditlog"
+	"github.com/Joan-bbs/lite/database/clients"
+	"github.com/Joan-bbs/lite/database/models"
+	messageevent "github.com/Joan-bbs/lite/database/models/messageEvent"
+	"github.com/Joan-bbs/lite/pkg/expiry"
+	"github.com/Joan-bbs/lite/utils/messageSender"
+	agent_runtime "github.com/Joan-bbs/lite/web/agent"
 )
 
 func CheckAndAutoRenewal(client models.Client) {

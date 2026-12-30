@@ -1,7 +1,7 @@
 package notifier
 
 import (
-	"github.com/nuomiiiii/lite/database/models"
+	"github.com/Joan-bbs/lite/database/models"
 )
 
 func checkMetricThreshold(records []models.Record, task models.LoadNotification, client *models.Client) bool {

@@ -23,7 +23,7 @@ const (
 	maxBinary          = 256 << 20
 )
 
-var releaseBaseURL = "https://github.com/nuomiiiii/Lite/releases/download"
+var releaseBaseURL = "https://github.com/Joan-bbs/Lite/releases/download"
 
 var (
 	versionPattern = regexp.MustCompile(`^[0-9]+\.[0-9]+\.[0-9]+$`)

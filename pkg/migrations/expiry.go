@@ -4,10 +4,10 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/nuomiiiii/lite/database/billing"
-	"github.com/nuomiiiii/lite/database/models"
-	appconfig "github.com/nuomiiiii/lite/pkg/config"
-	"github.com/nuomiiiii/lite/pkg/expiry"
+	"github.com/Joan-bbs/lite/database/billing"
+	"github.com/Joan-bbs/lite/database/models"
+	appconfig "github.com/Joan-bbs/lite/pkg/config"
+	"github.com/Joan-bbs/lite/pkg/expiry"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )

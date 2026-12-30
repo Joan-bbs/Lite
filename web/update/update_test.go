@@ -7,9 +7,9 @@ import (
 	"testing"
 
 	"github.com/gin-gonic/gin"
-	appconfig "github.com/nuomiiiii/lite/pkg/config"
-	"github.com/nuomiiiii/lite/pkg/migrations"
-	"github.com/nuomiiiii/lite/web/api"
+	appconfig "github.com/Joan-bbs/lite/pkg/config"
+	"github.com/Joan-bbs/lite/pkg/migrations"
+	"github.com/Joan-bbs/lite/web/api"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 )

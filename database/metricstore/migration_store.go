@@ -6,9 +6,9 @@ import (
 	"strings"
 	"time"
 
-	logger "github.com/nuomiiiii/lite/utils/log"
+	logger "github.com/Joan-bbs/lite/utils/log"
 
-	"github.com/nuomiiiii/lite/pkg/metric"
+	"github.com/Joan-bbs/lite/pkg/metric"
 )
 
 // storeMigrationWindow 是 store-to-store 迁移时按时间分窗查询的窗口大小。

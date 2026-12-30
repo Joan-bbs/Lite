@@ -3,7 +3,7 @@ package utils
 import (
 	"testing"
 
-	"github.com/nuomiiiii/lite/database/models"
+	"github.com/Joan-bbs/lite/database/models"
 )
 
 func TestIsPingTaskAssignedUsesCurrentSchedule(t *testing.T) {

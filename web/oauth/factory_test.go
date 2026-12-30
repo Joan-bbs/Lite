@@ -3,7 +3,7 @@ package oauth
 import (
 	"testing"
 
-	"github.com/nuomiiiii/lite/web/oauth/factory"
+	"github.com/Joan-bbs/lite/web/oauth/factory"
 )
 
 // Test function

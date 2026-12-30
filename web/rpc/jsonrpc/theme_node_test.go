@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/nuomiiiii/lite/database/billing"
-	"github.com/nuomiiiii/lite/database/models"
+	"github.com/Joan-bbs/lite/database/billing"
+	"github.com/Joan-bbs/lite/database/models"
 )
 
 func sampleThemeClient(hidden bool, token string) models.Client {

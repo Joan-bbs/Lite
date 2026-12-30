@@ -9,14 +9,14 @@ import (
 	"sync"
 	"time"
 
-	"github.com/nuomiiiii/lite/database/alertsilence"
-	"github.com/nuomiiiii/lite/database/dbcore"
-	"github.com/nuomiiiii/lite/database/metricstore"
-	"github.com/nuomiiiii/lite/database/models"
-	"github.com/nuomiiiii/lite/pkg/config"
-	"github.com/nuomiiiii/lite/pkg/corn"
-	"github.com/nuomiiiii/lite/pkg/metric"
-	"github.com/nuomiiiii/lite/utils/messageSender"
+	"github.com/Joan-bbs/lite/database/alertsilence"
+	"github.com/Joan-bbs/lite/database/dbcore"
+	"github.com/Joan-bbs/lite/database/metricstore"
+	"github.com/Joan-bbs/lite/database/models"
+	"github.com/Joan-bbs/lite/pkg/config"
+	"github.com/Joan-bbs/lite/pkg/corn"
+	"github.com/Joan-bbs/lite/pkg/metric"
+	"github.com/Joan-bbs/lite/utils/messageSender"
 	"gorm.io/gorm"
 )
 

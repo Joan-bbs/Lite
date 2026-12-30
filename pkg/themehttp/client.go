@@ -23,7 +23,7 @@ const (
 
 	maxRedirects = 10
 
-	UserAgent = "Lite (+https://github.com/nuomiiiii/Lite)"
+	UserAgent = "Lite (+https://github.com/Joan-bbs/Lite)"
 )
 
 type LookupNetIPFunc func(ctx context.Context, network, host string) ([]netip.Addr, error)

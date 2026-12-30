@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/nuomiiiii/lite/database/models"
-	"github.com/nuomiiiii/lite/pkg/config"
-	"github.com/nuomiiiii/lite/utils/messageSender/factory"
+	"github.com/Joan-bbs/lite/database/models"
+	"github.com/Joan-bbs/lite/pkg/config"
+	"github.com/Joan-bbs/lite/utils/messageSender/factory"
 )
 
 func TestSeedRoutesCopiesTheActiveChannel(t *testing.T) {

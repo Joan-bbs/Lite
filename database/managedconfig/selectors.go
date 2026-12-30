@@ -7,8 +7,8 @@ import (
 	"reflect"
 	"strings"
 
-	"github.com/nuomiiiii/lite/database/models"
-	logger "github.com/nuomiiiii/lite/utils/log"
+	"github.com/Joan-bbs/lite/database/models"
+	logger "github.com/Joan-bbs/lite/utils/log"
 	"gorm.io/gorm"
 )
 

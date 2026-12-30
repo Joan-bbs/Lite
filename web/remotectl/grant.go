@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/nuomiiiii/lite/database/accounts"
+	"github.com/Joan-bbs/lite/database/accounts"
 )
 
 const (

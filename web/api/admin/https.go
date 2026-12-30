@@ -6,10 +6,10 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
-	"github.com/nuomiiiii/lite/database/auditlog"
-	"github.com/nuomiiiii/lite/pkg/config"
-	"github.com/nuomiiiii/lite/utils/httpsserver"
-	"github.com/nuomiiiii/lite/web/api"
+	"github.com/Joan-bbs/lite/database/auditlog"
+	"github.com/Joan-bbs/lite/pkg/config"
+	"github.com/Joan-bbs/lite/utils/httpsserver"
+	"github.com/Joan-bbs/lite/web/api"
 )
 
 func GetHTTPSSettings(c *gin.Context) {

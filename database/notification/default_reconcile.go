@@ -3,7 +3,7 @@ package notification
 import (
 	"context"
 
-	"github.com/nuomiiiii/lite/database/notificationdefaults"
+	"github.com/Joan-bbs/lite/database/notificationdefaults"
 )
 
 func init() {
