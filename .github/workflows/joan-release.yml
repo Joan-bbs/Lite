@@ -150,10 +150,21 @@ jobs:
           "$GITHUB_WORKSPACE/Lite-linux-amd64" server -l 127.0.0.1:27777 >server.log 2>&1 &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true' EXIT
-          curl --retry 12 --retry-delay 2 --retry-all-errors -fsS http://127.0.0.1:27777/ping | grep -q pong
+          base=http://127.0.0.1:27777
+          curl --retry 12 --retry-delay 2 --retry-all-errors -fsS "$base/api/install/status" -o status.json
+          password="Test-$(openssl rand -hex 20)A7"
+          jq -n --arg pw "$password" '{username:"integration",password:$pw,sitename:"Lite",description:"",metric_dsn:"./data/metrics.db"}' |
+            curl -fsS -H 'Content-Type: application/json' --data-binary @- "$base/api/install/complete"
+          for i in $(seq 1 45); do
+            if curl -fsS "$base/ping" -o pong && grep -qx pong pong; then break; fi
+            sleep 1
+          done
+          grep -qx pong pong
+          echo 'Initialized temporary local instance and confirmed /ping'
           curl -fsS -D headers http://127.0.0.1:27777/api/public/client-ip -o peer
           grep -qi 'cache-control: .*no-store' headers
           grep -qx '127.0.0.1' peer
+          echo "Verified uncached client IP response"
           curl -fsSL http://127.0.0.1:27777/ -o homepage
           test -s homepage
       - name: Upload binary as artifact
