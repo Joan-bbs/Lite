@@ -1,0 +1,44 @@
+name: Verify public Lite downloads
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/verify-public-downloads.yml']
+permissions: {}
+jobs:
+  anonymous:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Verify installer and documentation
+        run: |
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/Joan-bbs/lite/main/install-lite.sh -o install-lite.sh
+          test -s install-lite.sh
+          sh -n install-lite.sh
+          curl -fsSL --retry 3 https://github.com/Joan-bbs/Lite-document -o /dev/null
+      - name: Check latest public releases and download integrity
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,subprocess
+          def get(url):
+              return subprocess.check_output(['curl','-fsSL','--retry','3',url])
+          for repo, files in [('Lite',['lite-update.json','Lite-linux-amd64']),('Lite-agent',['Lite-agent-linux-amd64']),('Lite-theme',['Lite-theme.zip'])]:
+              base='Joan-bbs/'+repo
+              release=json.loads(get('https://api.github.com/repos/'+base+'/releases/latest'))
+              print(base, release['tag_name'])
+              assets={a['name']:a for a in release['assets']}
+              for name in files:
+                  asset=assets[name]
+                  data=get('https://github.com/'+base+'/releases/latest/download/'+name)
+                  assert len(data)==asset['size']>0
+                  assert 'sha256:'+hashlib.sha256(data).hexdigest()==asset['digest']
+                  if name.endswith('.json'): json.loads(data)
+                  print(name,'verified')
+          PY
+      - name: Check anonymous Docker image access
+        if: always()
+        run: |
+          export DOCKER_CONFIG="$(mktemp -d)"
+          docker buildx imagetools inspect ghcr.io/joan-bbs/lite:latest
+          docker buildx imagetools inspect ghcr.io/joan-bbs/lite:2.4.1
