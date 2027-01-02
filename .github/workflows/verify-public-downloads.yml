@@ -20,7 +20,7 @@ jobs:
         if: always()
         run: |
           python3 - <<'PY'
-          import hashlib,json,subprocess
+          import hashlib,json,subprocess,io,zipfile
           def get(url):
               return subprocess.check_output(['curl','-fsSL','--retry','3',url])
           import os
@@ -38,6 +38,10 @@ jobs:
                   data=get('https://github.com/'+base+'/releases/latest/download/'+name)
                   assert len(data)==asset['size']>0
                   assert 'sha256:'+hashlib.sha256(data).hexdigest()==asset['digest']
+                  if name=='Lite-theme.zip':
+                      with zipfile.ZipFile(io.BytesIO(data)) as theme:
+                          assert theme.testzip() is None
+                          assert json.loads(theme.read('Lite-theme.json'))['version']==release['tag_name'].lstrip('v')
                   if name.endswith('.json'):
                       manifest=json.loads(data)
                       assert manifest['version']==release['tag_name']
@@ -64,3 +68,49 @@ jobs:
             cmp "${spec#*:}.json" latest.json
             echo "$spec verified"
           done
+      - name: Upgrade temporary Lite 2.4.2 instance and verify public query behavior
+        shell: bash
+        run: |
+          set -e
+          export LITE_INSTALLER_LIBRARY_ONLY=1
+          . ./install-lite.sh
+          work=$(mktemp -d)
+          cd "$work"
+          INSTALL_DIR=$work
+          DATA_DIR=$work
+          ENV_FILE=$work/lite.env
+          BINARY_PATH=$work/Lite
+          LISTEN_PORT=27777
+          base=http://127.0.0.1:$LISTEN_PORT
+          touch unit
+          current_service_manager() { echo systemd; }
+          systemd_unit_file() { echo "$work/unit"; }
+          systemctl() { :; }
+          ui_msgbox() { echo "$2"; }
+          service_is_active() { [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; }
+          service_ctl() {
+              case "$1" in
+                  start) "$BINARY_PATH" server -l "127.0.0.1:$LISTEN_PORT" >>server.log 2>&1 & pid=$! ;;
+                  stop) if service_is_active; then kill "$pid"; wait "$pid" || true; fi; pid= ;;
+              esac
+          }
+          trap 'service_ctl stop' EXIT
+          curl -fsSL --retry 3 https://github.com/Joan-bbs/Lite/releases/download/2.4.2/Lite-linux-amd64 -o Lite
+          echo "565b72346583e01b05365179e96f77281e77861c9af3a3402ed6198c394246c3  Lite" | sha256sum -c -
+          chmod +x Lite
+          service_ctl start
+          curl --retry 12 --retry-delay 2 --retry-all-errors -fsS "$base/api/install/status" -o status.json
+          jq -n --arg pw "Test-$(openssl rand -hex 20)A7" '{username:"integration",password:$pw,sitename:"Lite",description:"",metric_dsn:"./data/metrics.db"}' |
+            curl -fsS -H 'Content-Type: application/json' --data-binary @- "$base/api/install/complete" -o init.json
+          wait_for_lite_ready
+          upgrade_lite
+          test -s .lite-previous/Lite
+          test -s .lite-previous/data/lite.db
+          test -s data/lite.db
+          lite_probe
+          for hours in 0.08333333333333333 1; do
+              jq -n --argjson h "$hours" '{jsonrpc:"2.0",id:1,method:"public:queryMetrics",params:{entity_id:"00000000-0000-4000-8000-000000000001",metric_keys:["cpu.usage","ping.loss","ping.latency_ms"],hours:$h,downsample:false,fill_empty:false}}' |
+                curl -fsS -H 'Content-Type: application/json' --data-binary @- "$base/api/rpc2" -o result.json
+              jq -e --argjson h "$hours" '.result.server_downsample_default == ($h == 1)' result.json || { cat result.json; exit 1; }
+          done
+          echo "Verified local upgrade, backup, health checks, live and history policies"
