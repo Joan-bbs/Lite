@@ -68,7 +68,7 @@ jobs:
             cmp "${spec#*:}.json" latest.json
             echo "$spec verified"
           done
-      - name: Upgrade temporary Lite 2.4.3 instance and verify public query behavior
+      - name: Upgrade temporary Lite 2.4.4 instance and verify public query behavior
         shell: bash
         run: |
           set -e
@@ -97,8 +97,8 @@ jobs:
           }
           test "$(read_listen_port)" = "$actual_port"
           trap 'service_ctl stop' EXIT
-          curl -fsSL --retry 3 https://github.com/Joan-bbs/Lite/releases/download/2.4.3/Lite-linux-amd64 -o Lite
-          echo "2e3e16cbbebfeba4a33fa01791410488a6b46fff1101c3969c3420a5535dd9f3  Lite" | sha256sum -c -
+          curl -fsSL --retry 3 https://github.com/Joan-bbs/Lite/releases/download/2.4.4/Lite-linux-amd64 -o Lite
+          echo "2272fe68f56b332a04b60e6798aa87ce6af9d7bea4823a68317c1cd8a52263fa  Lite" | sha256sum -c -
           chmod +x Lite
           service_ctl start
           curl --retry 12 --retry-delay 2 --retry-all-errors -fsS "$base/api/install/status" -o status.json
@@ -106,6 +106,9 @@ jobs:
             curl -fsS -H 'Content-Type: application/json' --data-binary @- "$base/api/install/complete" -o init.json
           wait_for_lite_ready
           upgrade_lite
+          test "$(./Lite version --json | jq -r .version)" = "$LITE_TAG"
+          lite_probe "$(./Lite version --json | lite_build_id)"
+          echo "Verified installed build $LITE_TAG against /api/version"
           test -s .lite-previous/Lite
           test -s .lite-previous/data/lite.db
           test -s data/lite.db
