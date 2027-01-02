@@ -48,3 +48,31 @@ grep -qx new "$work/.lite-previous/Lite"
 grep -qx sample "$work/.lite-previous/data/lite.db"
 grep -qx next "$BINARY_PATH"
 test ! -e "$work/.lite-previous/old"
+
+echo LISTEN_PORT=28888 > "$ENV_FILE"
+echo "ExecStart=/opt/lite/Lite server -l 127.0.0.1:38080" > "$work/unit"
+test "$(read_listen_port)" = 38080
+echo "ExecStart=/opt/lite/Lite server --listen=[::1]:39090" > "$work/unit"
+test "$(read_listen_port)" = 39090
+systemctl() { echo '{ path=/opt/lite/Lite ; argv[]=/opt/lite/Lite server --listen :30001 ; ignore_errors=no ; }'; }
+test "$(read_listen_port)" = 30001
+current_service_manager() { echo procd; }
+test "$(read_listen_port)" = 28888
+backup_dir="$work/partial"
+backup_path="$backup_dir/Lite"
+cp() { if [ "$1" = "-a" ]; then return 1; fi; command cp "$@"; }
+if save_upgrade_files; then exit 1; fi
+test ! -e "$backup_dir"
+grep -qx new "$work/.lite-previous/Lite"
+TUI_TOOL=""
+show_banner() { :; }
+ui_menu() { echo 2; }
+upgrade_lite() { return 7; }
+rc=0
+main_menu || rc=$?
+test "$rc" = 7
+upgrade_lite() { return 0; }
+main_menu
+echo 'OK: ports, failed backup, rotation and menu status'
+curl() { case "$*" in *"http://[::1]:28888/ping"*) echo pong ;; *) return 1 ;; esac; }
+lite_probe

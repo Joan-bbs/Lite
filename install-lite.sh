@@ -417,44 +417,54 @@ EOF
     chmod 600 "$ENV_FILE"
 }
 
-read_listen_port() {
-    if [ -n "$LISTEN_PORT" ]; then
-        printf '%s\n' "$LISTEN_PORT"
-        return
-    fi
-    if [ -f "$ENV_FILE" ]; then
-        # shellcheck disable=SC1090
-        . "$ENV_FILE"
-        if [ -n "$LISTEN_PORT" ]; then
-            printf '%s\n' "$LISTEN_PORT"
-            return
-        fi
-    fi
-    extracted=$(extract_listen_port_from_service)
-    if [ -n "$extracted" ]; then
-        printf '%s\n' "$extracted"
-        return
-    fi
-    printf '%s\n' "$DEFAULT_PORT"
+# Accept -l ADDR, --listen=ADDR and systemd's effective argv[] form.
+lite_exec_port() {
+    awk '
+        /^([[:space:]]*ExecStart[[:space:]]*=|.*argv\[\]=)/ {
+            sub(/^.*argv\[\]=/, "")
+            sub(/^[[:space:]]*ExecStart[[:space:]]*=/, "")
+            gsub(/["\047]/, "")
+            for (i=1; i<=NF; i++) {
+                if ($i == ";") break
+                if ($i == "-l" || $i == "--listen") addr=$(++i)
+                else if ($i ~ /^(-l|--listen)=/) { addr=$i; sub(/^[^=]*=/,"",addr) }
+                else continue
+                sub(/^.*:/,"",addr)
+                if (addr ~ /^[0-9]+$/ && addr+0>0 && addr+0<65536) port=addr
+            }
+        }
+        END { if (port) print port }
+    '
 }
 
-extract_listen_port_from_service() {
+read_listen_port() (
     manager=$(current_service_manager)
-    case "$manager" in
-        systemd)
+    if [ "$manager" = systemd ]; then
+        port=$(systemctl show "$(service_unit)" --property=ExecStart --value 2>/dev/null | lite_exec_port)
+        if [ -z "$port" ]; then
             unit=$(systemd_unit_file)
-            if [ -f "$unit" ]; then
-                sed -n 's/.*0\.0\.0\.0:\([0-9][0-9]*\).*/\1/p' "$unit" | head -n 1
-            fi
-            ;;
-        procd)
-            script=$(initd_script)
-            if [ -f "$script" ]; then
-                sed -n 's/^PORT="\([0-9][0-9]*\)".*/\1/p' "$script" | head -n 1
-            fi
-            ;;
-    esac
-}
+            if [ -f "$unit" ]; then port=$(lite_exec_port < "$unit"); fi
+        fi
+        if [ -z "$port" ]; then
+            port=$(systemctl show "$(service_unit)" --property=Environment --value 2>/dev/null |
+                tr ' ' '\n' | sed -n 's/^LITE_LISTEN=.*:\([0-9][0-9]*\)"*$/\1/p' | tail -n 1)
+        fi
+        if [ -n "$port" ]; then printf '%s\n' "$port"; exit 0; fi
+    fi
+    if [ -n "$LISTEN_PORT" ]; then printf '%s\n' "$LISTEN_PORT"; exit 0; fi
+    if [ -f "$ENV_FILE" ]; then
+        port=$(sed -n 's/^LISTEN_PORT=["'\'']*\([0-9][0-9]*\)["'\'']*$/\1/p' "$ENV_FILE" | tail -n 1)
+        if [ -n "$port" ]; then printf '%s\n' "$port"; exit 0; fi
+    fi
+    if [ "$manager" = procd ]; then
+        script=$(initd_script)
+        if [ -f "$script" ]; then
+            port=$(sed -n 's/^PORT="\([0-9][0-9]*\)".*/\1/p' "$script" | head -n 1)
+            if [ -n "$port" ]; then printf '%s\n' "$port"; exit 0; fi
+        fi
+    fi
+    printf '%s\n' "$DEFAULT_PORT"
+)
 
 create_systemd_service() {
     port="$1"
@@ -848,17 +858,19 @@ lite_probe() (
     port=$(read_listen_port)
     case "$port" in ''|*[!0-9]*) return 1 ;; esac
     [ "$port" -ge 1 ] && [ "$port" -le 65535 ] || return 1
-    for scheme in http https; do
-        url="$scheme://127.0.0.1:$port/ping"
+    for host in 127.0.0.1 '[::1]'; do
+      for scheme in http https; do
+        url="$scheme://$host:$port/ping"
         if command -v curl >/dev/null 2>&1; then
             # TLS may carry the public hostname. Only probe numeric loopback.
             body=$(curl -q --noproxy '*' -kfs --max-time 3 "$url") || continue
         elif command -v wget >/dev/null 2>&1; then
-            body=$(http_proxy= https_proxy= no_proxy=127.0.0.1 wget -T 3 -qO- "$url") || continue
+            body=$(http_proxy= https_proxy= no_proxy=127.0.0.1,::1 wget -T 3 -qO- "$url") || continue
         else
             body=$(uclient-fetch -Y off -T 3 -O- "$url" 2>/dev/null) || continue
         fi
         [ "$body" = pong ] && exit 0
+      done
     done
     exit 1
 )
@@ -884,10 +896,12 @@ wait_for_lite_ready() (
 save_upgrade_files() (
     umask 077
     mkdir -m 700 "$backup_dir" || exit 1
+    trap 'rm -rf "$backup_dir"' EXIT
     cp -p "$BINARY_PATH" "$backup_path" || exit 1
     if [ -d "$DATA_DIR/data" ]; then
         cp -a "$DATA_DIR/data/." "$backup_dir/data" || exit 1
     fi
+    trap - EXIT
 )
 
 keep_upgrade_files() (
@@ -986,7 +1000,7 @@ upgrade_lite() {
     backup_path="$backup_dir/Lite"
     if service_is_active || ! save_upgrade_files; then
         rm -f "$download_path"
-        log_error "未能停服或备份，升级已取消，请检查磁盘空间及 $backup_dir"
+        log_error "未能停服或备份，升级已取消，请检查磁盘空间和目录权限"
         if service_ctl start && wait_for_service_active; then
             ui_msgbox "错误" "备份当前版本失败，升级已取消并已重新启动原服务。"
         else
@@ -1202,6 +1216,7 @@ main_menu() {
             exit 0
         fi
 
+        action_status=0
         case $choice in
             1) install_binary ;;
             2) upgrade_lite ;;
@@ -1216,11 +1231,11 @@ main_menu() {
                 tui_enabled && clear 2>/dev/null || true
                 exit 0
                 ;;
-            *) ui_msgbox "错误" "无效选项" ;;
-        esac
+            *) ui_msgbox "错误" "无效选项"; action_status=1 ;;
+        esac || action_status=$?
 
         if ! tui_enabled; then
-            break
+            return "$action_status"
         fi
     done
 }
