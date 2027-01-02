@@ -1,0 +1,44 @@
+name: Publish 2.4.2-rebuild.2 independent rebuild
+on:
+  push:
+    branches: ["release/2.4.2-rebuild.2"]
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'Joan-bbs/Lite' && github.event.created
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26.10"
+      - uses: actions/checkout@v4
+        with:
+          repository: Joan-bbs/Lite-theme
+          ref: b8ebc221b1dbc38293307193aa747970bfc35d53
+          path: theme-build
+          persist-credentials: false
+      - run: |
+          (cd frontend && npm ci && npm test && VITE_SYSTEM_UI_BUILD=1 VITE_BASE_URL=/system-assets/ npm run build)
+          (cd theme-build && npm ci && npm test && npm run build)
+          mv web/public/systemUI "$RUNNER_TEMP/original-ui"
+          mv web/public/bundledThemes/Lite-theme "$RUNNER_TEMP/original-theme"
+          mkdir -p web/public/systemUI web/public/bundledThemes/Lite-theme
+          cp -r frontend/dist web/public/systemUI/
+          cp -r theme-build/{dist,preview.png,Lite-theme.json} web/public/bundledThemes/Lite-theme/
+          mv theme-build "$RUNNER_TEMP/theme-build"
+      - run: |
+          go test ./...
+          go build -trimpath -ldflags="-s -w -X github.com/Joan-bbs/lite/utils.VersionHash=${GITHUB_SHA::7}" -o Lite-linux-amd64 .
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          file=Lite-linux-amd64
+          sha256sum "$file" > SHA256SUMS
+          gh release create 2.4.2-rebuild.2 "$file" SHA256SUMS --target "$GITHUB_SHA" --prerelease --latest=false --title "Lite 2.4.2-rebuild.2" --notes "独立修复版，基于 2.4.2。修复重置时间校验，非法重置日期、时刻或时区返回 HTTP 400，内置 1.3.6-rebuild.1 主题。仅提供 Linux amd64 构建。不包含更高版本的修复。"

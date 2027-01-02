@@ -823,6 +823,8 @@ func saveClientWithDispatchAt(db *gorm.DB, updates map[string]interface{}, sourc
 	return dispatch, nil
 }
 
+var ErrInvalidResetSchedule = errors.New("invalid traffic reset schedule")
+
 var ErrFieldNotEditable = errors.New("field is not editable")
 
 var allowedClientEditInputFields = map[string]struct{}{
@@ -945,7 +947,7 @@ func saveClientTransaction(db *gorm.DB, updates map[string]interface{}, source s
 	if value, exists := updates["traffic_reset_day"]; exists {
 		normalized, err := normalizeTrafficResetDay(value)
 		if err != nil {
-			return ClientDispatch{}, err
+			return ClientDispatch{}, fmt.Errorf("%w: %v", ErrInvalidResetSchedule, err)
 		}
 		if normalized == nil {
 			updates["traffic_reset_day"] = nil
@@ -959,11 +961,11 @@ func saveClientTransaction(db *gorm.DB, updates map[string]interface{}, source s
 	if value, exists := updates["traffic_reset_time"]; exists {
 		raw, ok := value.(string)
 		if !ok {
-			return ClientDispatch{}, fmt.Errorf("traffic_reset_time must be a string")
+			return ClientDispatch{}, fmt.Errorf("%w: traffic_reset_time must be a string", ErrInvalidResetSchedule)
 		}
 		normalized, err := trafficreset.NormalizeClock(raw)
 		if err != nil {
-			return ClientDispatch{}, err
+			return ClientDispatch{}, fmt.Errorf("%w: %v", ErrInvalidResetSchedule, err)
 		}
 		resetTime = normalized
 		updates["traffic_reset_time"] = normalized
@@ -972,11 +974,11 @@ func saveClientTransaction(db *gorm.DB, updates map[string]interface{}, source s
 	if value, exists := updates["traffic_reset_timezone"]; exists {
 		raw, ok := value.(string)
 		if !ok {
-			return ClientDispatch{}, fmt.Errorf("traffic_reset_timezone must be a string")
+			return ClientDispatch{}, fmt.Errorf("%w: traffic_reset_timezone must be a string", ErrInvalidResetSchedule)
 		}
 		normalized, err := trafficreset.NormalizeTimezone(raw)
 		if err != nil {
-			return ClientDispatch{}, err
+			return ClientDispatch{}, fmt.Errorf("%w: %v", ErrInvalidResetSchedule, err)
 		}
 		resetTimezone = normalized
 		updates["traffic_reset_timezone"] = normalized

@@ -130,6 +130,13 @@ func adminAddClient(ctx context.Context, req *rpc.JsonRpcRequest) (any, *rpc.Jso
 	return map[string]any{"uuid": uuid, "token": token}, nil
 }
 
+func clientEditError(err error) *rpc.JsonRpcError {
+	if errors.Is(err, clients.ErrFieldNotEditable) || errors.Is(err, clients.ErrInvalidResetSchedule) {
+		return rpc.MakeError(rpc.InvalidParams, err.Error(), nil)
+	}
+	return rpc.MakeError(rpc.InternalError, err.Error(), nil)
+}
+
 func adminEditClient(ctx context.Context, req *rpc.JsonRpcRequest) (any, *rpc.JsonRpcError) {
 	var update map[string]interface{}
 	if err := req.BindParams(&update); err != nil || update == nil {
@@ -141,10 +148,7 @@ func adminEditClient(ctx context.Context, req *rpc.JsonRpcRequest) (any, *rpc.Js
 	}
 	dispatch, err := clients.SaveClientForDispatch(update)
 	if err != nil {
-		if errors.Is(err, clients.ErrFieldNotEditable) {
-			return nil, rpc.MakeError(rpc.InvalidParams, err.Error(), nil)
-		}
-		return nil, rpc.MakeError(rpc.InternalError, err.Error(), nil)
+		return nil, clientEditError(err)
 	}
 	_, dayChanged := update["traffic_reset_day"]
 	_, timeChanged := update["traffic_reset_time"]
