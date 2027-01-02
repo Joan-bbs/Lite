@@ -7,7 +7,7 @@ on:
     inputs:
       tag:
         description: New version matching Lite-web package.json
-        default: '2.4.1'
+        default: '2.4.2'
         required: true
       web_ref:
         default: main
@@ -30,7 +30,7 @@ jobs:
       - name: Validate release metadata
         id: validate
         env:
-          VERSION: ${{ inputs.tag || '2.4.1' }}
+          VERSION: ${{ inputs.tag || '2.4.2' }}
           VERSION_HASH: ${{ github.sha }}
           WEB_REF: ${{ inputs.web_ref || 'main' }}
           THEME_REF: ${{ inputs.theme_ref }}
@@ -41,7 +41,7 @@ jobs:
           VERSION_HASH="${VERSION_HASH:0:7}"
           [[ "$VERSION_HASH" =~ ^[A-Za-z0-9]{7}$ ]] || { echo "Invalid version identifier: $VERSION_HASH" >&2; exit 1; }
           [ -n "$WEB_REF" ] || { echo "Lite-web ref cannot be empty." >&2; exit 1; }
-          THEME_REF="${THEME_REF:-main}"
+          THEME_REF="${THEME_REF:-v1.3.6}"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "version_hash=$VERSION_HASH" >> "$GITHUB_OUTPUT"
           echo "web_ref=$WEB_REF" >> "$GITHUB_OUTPUT"
@@ -121,6 +121,191 @@ jobs:
           test "$(go env GOVERSION)" = "go1.26.10"
           echo "GOTOOLCHAIN=local" >> "$GITHUB_ENV"
 
+      - name: Verify bundled UI and local GeoIP before publication
+        if: matrix.goos == 'linux' && matrix.goarch == 'amd64'
+        run: |
+          test -s web/public/systemUI/dist/index.html
+          node -e "if (require('./web/public/bundledThemes/Lite-theme/Lite-theme.json').version !== '1.3.6') process.exit(1)"
+          go test -timeout 4m -skip '^(TestIpApi|TestGeojs|TestIpInfo)
+        uses: ./.github/actions/setup-zig
+
+      - name: Build binary
+        env:
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+          CGO_ENABLED: 1
+          CC: zig cc -target ${{ matrix.zig_target_triple }}
+          GIN_MODE: release
+          VERSION: ${{ needs.prepare.outputs.version }}
+          VERSION_HASH: ${{ needs.prepare.outputs.version_hash }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          BINARY_NAME="Lite-${GOOS}-${GOARCH}${{ matrix.binary_extension }}"
+          go build -trimpath \
+            -ldflags="-s -w -X github.com/Joan-bbs/lite/utils.CurrentVersion=${VERSION} -X github.com/Joan-bbs/lite/utils.VersionHash=${VERSION_HASH}" \
+            -o "$BINARY_NAME"
+
+      - name: Check Linux startup and client address endpoint
+        if: matrix.goos == 'linux' && matrix.goarch == 'amd64'
+        run: |
+          set -eu
+          mkdir "$RUNNER_TEMP/lite-check"
+          cd "$RUNNER_TEMP/lite-check"
+          "$GITHUB_WORKSPACE/Lite-linux-amd64" server -l 127.0.0.1:27777 >server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          base=http://127.0.0.1:27777
+          curl --retry 12 --retry-delay 2 --retry-all-errors -fsS "$base/api/install/status" -o status.json
+          password="Test-$(openssl rand -hex 20)A7"
+          jq -n --arg pw "$password" '{username:"integration",password:$pw,sitename:"Lite",description:"",metric_dsn:"./data/metrics.db"}' |
+            curl -fsS -H 'Content-Type: application/json' --data-binary @- "$base/api/install/complete"
+          for i in $(seq 1 45); do
+            if curl -fsS "$base/ping" -o pong && grep -qx pong pong; then break; fi
+            sleep 1
+          done
+          grep -qx pong pong
+          echo 'Initialized temporary local instance and confirmed /ping'
+          curl -fsS -D headers http://127.0.0.1:27777/api/public/client-ip -o peer
+          grep -qi 'cache-control: .*no-store' headers
+          grep -qx '127.0.0.1' peer
+          echo "Verified uncached client IP response"
+          curl -fsSL http://127.0.0.1:27777/ -o homepage
+          test -s homepage
+      - name: Upload binary as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Lite-${{ matrix.goos }}-${{ matrix.goarch }}
+          path: Lite-${{ matrix.goos }}-${{ matrix.goarch }}*
+
+  build-and-push-docker:
+    needs: [prepare, build-and-attach-binaries]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Use lowercase GHCR image name
+        run: echo "IMAGE_NAME=$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_ENV"
+
+      - name: Download Docker binaries
+        uses: actions/download-artifact@v4
+        with:
+          pattern: Lite-linux-*
+          path: .
+          merge-multiple: true
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to the Container registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Check whether this tag should become Docker latest
+        id: release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.prepare.outputs.version }}
+        run: |
+          latest="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '.tag_name')"
+          highest="$(printf '%s\n%s\n' "$latest" "$TAG" | sed '/^$/d' | sort -V | tail -n 1)"
+          if [ -z "$latest" ] || [ "$highest" = "$TAG" ]; then
+            is_latest=true
+          else
+            is_latest=false
+          fi
+          echo "is_latest=$is_latest" >> "$GITHUB_OUTPUT"
+
+      - name: Extract metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=raw,value=${{ needs.prepare.outputs.version }}
+            type=raw,value=latest,enable=${{ steps.release.outputs.is_latest }}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: true
+          platforms: linux/amd64,linux/arm64
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          no-cache: true
+          provenance: false
+
+  publish-update-manifest:
+    needs: [prepare, build-and-attach-binaries]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download release binaries
+        uses: actions/download-artifact@v4
+        with:
+          pattern: Lite-*-*
+          path: release-assets
+          merge-multiple: true
+
+      - name: Generate checksums and machine-readable update manifest
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+          VERSION_HASH: ${{ needs.prepare.outputs.version_hash }}
+        working-directory: release-assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha256sum Lite-* | sort -k2 > SHA256SUMS
+          node <<'NODE'
+          const crypto = require("crypto");
+          const fs = require("fs");
+          const files = fs.readdirSync(".")
+            .filter((name) => /^Lite-(windows|linux)-[A-Za-z0-9]+(?:\.exe)?$/.test(name))
+            .sort();
+          const assets = files.map((name) => {
+            const match = name.match(/^Lite-(windows|linux)-([A-Za-z0-9]+)(?:\.exe)?$/);
+            const content = fs.readFileSync(name);
+            return {
+              name,
+              os: match[1],
+              arch: match[2],
+              size: content.length,
+              sha256: crypto.createHash("sha256").update(content).digest("hex"),
+            };
+          });
+          fs.writeFileSync("lite-update.json", JSON.stringify({
+            schema: 1,
+            version: process.env.VERSION,
+            version_hash: process.env.VERSION_HASH,
+            assets,
+          }, null, 2) + "\n");
+          NODE
+
+      - name: Upload update metadata to release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+        working-directory: release-assets
+        shell: bash
+        run: |
+          test -s Lite-linux-amd64
+          test -s Lite-linux-arm64
+          sha256sum --check SHA256SUMS
+          gh release create "$VERSION" Lite-* SHA256SUMS lite-update.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Lite $VERSION" --notes "Upstream Lite 2.4.1 plus legacy listen-port fix, batch node operations, recovery codes and database optimizations. Includes Joan-bbs Lite-theme 1.3.6, local MMDB, opt-in FX/ASN and private IP discovery. Back up data and upgrade Lite before Agent. Direct Komari migration is no longer supported. Joan-bbs/Lite · $GITHUB_SHA · [Agent](https://github.com/Joan-bbs/Lite-agent/releases) · [Theme](https://github.com/Joan-bbs/Lite-theme/releases)"
+
+ ./web/public ./utils/geoip
       - name: Install Zig cross-compiler toolchain
         uses: ./.github/actions/setup-zig
 
@@ -298,5 +483,5 @@ jobs:
           test -s Lite-linux-amd64
           test -s Lite-linux-arm64
           sha256sum --check SHA256SUMS
-          gh release create "$VERSION" Lite-* SHA256SUMS lite-update.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Lite $VERSION" --notes "Local MMDB, opt-in FX/ASN, private address discovery and no default theme catalog. Upgrade the panel before the agent. Joan-bbs/Lite · $GITHUB_SHA · [Agent](https://github.com/Joan-bbs/Lite-agent/releases) · [Theme](https://github.com/Joan-bbs/Lite-theme/releases)"
+          gh release create "$VERSION" Lite-* SHA256SUMS lite-update.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Lite $VERSION" --notes "Upstream Lite 2.4.1 plus legacy listen-port fix, batch node operations, recovery codes and database optimizations. Includes Joan-bbs Lite-theme 1.3.6, local MMDB, opt-in FX/ASN and private IP discovery. Back up data and upgrade Lite before Agent. Direct Komari migration is no longer supported. Joan-bbs/Lite · $GITHUB_SHA · [Agent](https://github.com/Joan-bbs/Lite-agent/releases) · [Theme](https://github.com/Joan-bbs/Lite-theme/releases)"
 

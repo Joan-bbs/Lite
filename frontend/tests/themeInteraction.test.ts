@@ -41,7 +41,7 @@ test("github proxy lives in general settings and is shared with deploy commands"
     assert.ok(locale.settings.general.github_proxy_description.length > 0);
     assert.equal(
       locale.settings.general.github_proxy_placeholder,
-      "https://gh-proxy.com",
+      "https://proxy.example.com",
     );
     assert.equal(
       locale.admin.nodeTable.ghproxy,
