@@ -765,6 +765,14 @@ func TestEnsureBundledThemesRefreshesWhenBundledVersionIsNewer(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	saved, err := filepath.Glob(filepath.Join(DataDir, "theme-backups", "*", DefaultTheme, DistDir, IndexFile))
+	if err != nil || len(saved) != 1 {
+		t.Fatalf("expected one private backup, got %v, %v", saved, err)
+	}
+	old, err := os.ReadFile(saved[0])
+	if err != nil || string(old) != "stale-older-theme" {
+		t.Fatalf("previous theme missing from backup: %v", err)
+	}
 	if string(index) == "stale-older-theme" {
 		t.Fatal("older installed Lite-Theme was not refreshed from the bundled version")
 	}

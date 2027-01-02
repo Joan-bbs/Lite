@@ -551,18 +551,37 @@ func installEmbeddedThemeWithReplace(root, themeID string, replace bool) error {
 	}
 
 	finalDir := filepath.Join(themesDir, themeID)
-	backupDir := finalDir + ".previous"
-	_ = os.RemoveAll(backupDir)
-	if _, err := os.Stat(finalDir); err == nil {
-		if err := os.Rename(finalDir, backupDir); err != nil {
+	// Preserve the previous installation outside the public theme directory.
+	var backupDir string
+	if _, err := os.Lstat(finalDir); err == nil {
+		parent := filepath.Join(DataDir, "theme-backups")
+		if err := os.MkdirAll(parent, 0o700); err != nil {
 			return err
 		}
-	}
-	if err := os.Rename(stageDir, finalDir); err != nil {
-		_ = os.Rename(backupDir, finalDir)
+		slot, err := os.MkdirTemp(parent, time.Now().UTC().Format("20060102T150405Z-"))
+		if err != nil {
+			return err
+		}
+		backupDir = filepath.Join(slot, themeID)
+		if err := os.Rename(finalDir, backupDir); err != nil {
+			_ = os.Remove(slot)
+			return err
+		}
+	} else if !os.IsNotExist(err) {
 		return err
 	}
-	_ = os.RemoveAll(backupDir)
+	if err := os.Rename(stageDir, finalDir); err != nil {
+		if backupDir != "" {
+			if restoreErr := os.Rename(backupDir, finalDir); restoreErr != nil {
+				return fmt.Errorf("install: %w; restore from %s: %v", err, backupDir, restoreErr)
+			}
+			_ = os.Remove(filepath.Dir(backupDir))
+		}
+		return err
+	}
+	if backupDir != "" {
+		log.Printf("Previous theme saved to %s", backupDir)
+	}
 	return nil
 }
 

@@ -294,3 +294,20 @@ func TestRPCClientsWithoutMCPOmitCapabilityFields(t *testing.T) {
 		t.Fatalf("RPC client missing public fields: %v", keys)
 	}
 }
+
+func TestThemeNodeIncludesOriginalPlanDay(t *testing.T) {
+	node := sampleThemeClient(false, "test")
+	day := 15
+	node.TrafficResetDay = &day
+	node.TrafficResetTime = "20:00:00"
+	node.TrafficResetTimezone = "UTC"
+	got := toThemeNode(node)
+	if got.TrafficResetPlanDay == nil || *got.TrafficResetPlanDay != 15 || got.TrafficResetDay == nil || *got.TrafficResetDay != 16 {
+		t.Fatal("expected configured UTC day 15 and legacy Beijing day 16")
+	}
+	day = 31
+	got = toThemeNode(node)
+	if got.TrafficResetPlanDay == nil || *got.TrafficResetPlanDay != 31 {
+		t.Fatal("the configured day must survive short months")
+	}
+}

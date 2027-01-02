@@ -64,6 +64,7 @@ type ThemeNode struct {
 	TrafficLimit           int64      `json:"traffic_limit"`
 	TrafficLimitType       string     `json:"traffic_limit_type"`
 	TrafficResetDay        *int       `json:"traffic_reset_day,omitempty"`
+	TrafficResetPlanDay    *int       `json:"traffic_reset_plan_day,omitempty"`
 	TrafficResetTime       string     `json:"traffic_reset_time,omitempty"`
 	TrafficResetTimezone   string     `json:"traffic_reset_timezone,omitempty"`
 	TrafficResetAt         string     `json:"traffic_reset_at,omitempty"`
@@ -137,6 +138,7 @@ func toThemeNode(node models.Client) ThemeNode {
 		TrafficLimit:          node.TrafficLimit,
 		TrafficLimitType:      node.TrafficLimitType,
 		TrafficResetDay:       themeTrafficResetDay(node, now),
+		TrafficResetPlanDay:   node.TrafficResetDay,
 		TrafficResetTime:      resetTime,
 		TrafficResetTimezone:  resetTimezone,
 		TrafficResetAt:        resetAt,
