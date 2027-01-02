@@ -2,12 +2,12 @@ name: Build and publish Lite
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/joan-release.yml']
+    paths: ['.github/release-version']
   workflow_dispatch:
     inputs:
       tag:
         description: New version matching Lite-web package.json
-        default: '2.4.2'
+        default: '2.4.3'
         required: true
       web_ref:
         default: main
@@ -30,7 +30,7 @@ jobs:
       - name: Validate release metadata
         id: validate
         env:
-          VERSION: ${{ inputs.tag || '2.4.2' }}
+          VERSION: ${{ inputs.tag || '2.4.3' }}
           VERSION_HASH: ${{ github.sha }}
           WEB_REF: ${{ inputs.web_ref || 'main' }}
           THEME_REF: ${{ inputs.theme_ref }}
@@ -41,7 +41,7 @@ jobs:
           VERSION_HASH="${VERSION_HASH:0:7}"
           [[ "$VERSION_HASH" =~ ^[A-Za-z0-9]{7}$ ]] || { echo "Invalid version identifier: $VERSION_HASH" >&2; exit 1; }
           [ -n "$WEB_REF" ] || { echo "Lite-web ref cannot be empty." >&2; exit 1; }
-          THEME_REF="${THEME_REF:-v1.3.6}"
+          THEME_REF="${THEME_REF:-v1.3.7}"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "version_hash=$VERSION_HASH" >> "$GITHUB_OUTPUT"
           echo "web_ref=$WEB_REF" >> "$GITHUB_OUTPUT"
@@ -125,8 +125,8 @@ jobs:
         if: matrix.goos == 'linux' && matrix.goarch == 'amd64'
         run: |
           test -s web/public/systemUI/dist/index.html
-          node -e "if (require('./web/public/bundledThemes/Lite-theme/Lite-theme.json').version !== '1.3.6') process.exit(1)"
-          go test -timeout 4m -skip '^(TestIpApi|TestGeojs|TestIpInfo)$' ./web/public ./utils/geoip
+          node -e "if (require('./web/public/bundledThemes/Lite-theme/Lite-theme.json').version !== '1.3.7') process.exit(1)"
+          go test -timeout 6m ./...
       - name: Install Zig cross-compiler toolchain
         uses: ./.github/actions/setup-zig
 
@@ -304,5 +304,5 @@ jobs:
           test -s Lite-linux-amd64
           test -s Lite-linux-arm64
           sha256sum --check SHA256SUMS
-          gh release create "$VERSION" Lite-* SHA256SUMS lite-update.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Lite $VERSION" --notes "Upstream Lite 2.4.1 plus legacy listen-port fix, batch node operations, recovery codes and database optimizations. Includes Joan-bbs Lite-theme 1.3.6, local MMDB, opt-in FX/ASN and private IP discovery. Back up data and upgrade Lite before Agent. Direct Komari migration is no longer supported. Joan-bbs/Lite · $GITHUB_SHA · [Agent](https://github.com/Joan-bbs/Lite-agent/releases) · [Theme](https://github.com/Joan-bbs/Lite-theme/releases)"
+          gh release create "$VERSION" Lite-* SHA256SUMS lite-update.json --repo "$GITHUB_REPOSITORY" --latest --target "$GITHUB_SHA" --title "Lite $VERSION" --notes "基于 2.4.2 独立修复，内置 Lite-theme 1.3.7。修复流量重置校验，节点编辑时无效的日期、时间或时区返回 HTTP 400。升级前请备份数据，此版本未合并已撤回版本的改动。"
 
