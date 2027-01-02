@@ -343,14 +343,8 @@ func downloadFont() {
 	}
 
 	// 下载 ZIP
-<<<<<<< ours
-	resp, err := (&http.Client{Timeout: 90 * time.Second}).Get(fontURL)
-||||||| base
-	resp, err := http.Get(fontURL)
-=======
 	client := &http.Client{Timeout: fontDownloadTimeout}
 	resp, err := client.Get(fontURL)
->>>>>>> upstream
 	if err != nil {
 		fontMutex.Lock()
 		fontError = fmt.Errorf("failed to download font: %w", err)
@@ -379,13 +373,7 @@ func downloadFont() {
 	lastBytes := int64(0)
 
 	reader := &progressReader{
-<<<<<<< ours
-		reader: io.LimitReader(resp.Body, 40<<20),
-||||||| base
-		reader: resp.Body,
-=======
 		reader: io.LimitReader(resp.Body, maxFontZipBytes+1),
->>>>>>> upstream
 		onProgress: func(n int64) {
 			downloadMutex.Lock()
 			defer downloadMutex.Unlock()

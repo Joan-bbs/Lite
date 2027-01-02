@@ -863,16 +863,10 @@ install_binary() {
     service_ctl start
 
     if wait_for_service_active; then
-<<<<<<< ours
         log_success "轻量.Lite 服务启动成功"
         if [ "$(current_service_manager)" = systemd ]; then
             setup_lite_caddy && systemctl is-active --quiet lite-caddy.service && return 0
         fi
-||||||| base
-        log_success "轻量.Lite 服务启动成功"
-=======
-        log_success "Lite 服务启动成功"
->>>>>>> upstream
         show_access_info "$LISTEN_PORT"
     else
         ui_msgbox "错误" "Lite 服务启动失败。请查看系统日志。"
