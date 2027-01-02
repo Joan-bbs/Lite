@@ -110,7 +110,7 @@ test("MCP page matches the access-settings layout instead of stacked setting car
   assert.match(mcpSource, /MCP_USER_MANUAL_URL[\s\S]*?color: "error\.main"/);
   assert.match(mcpSource, /<AdminNodeLiveDataProvider>/);
   assert.match(mcpSource, /MCP_USER_MANUAL_URL/);
-  assert.match(mcpSource, /Lite-document\/remote\/mcp/);
+  assert.match(mcpSource, /Joan-bbs\/Lite-document\/blob\/main\/remote\/mcp\.md/);
   assert.doesNotMatch(mcpSource, /MCPClientConfigDialog/);
   assert.match(mcpSource, /mcp\.current_authorizations/);
   assert.match(mcpSource, /mcp\.view_all/);
