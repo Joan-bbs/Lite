@@ -148,15 +148,9 @@ show_banner() {
 }
 
 select_channel() {
-    choice=$(ui_menu "选择发布通道" "请选择要使用的发布通道：" \
-        "stable" "稳定版 (推荐)" \
-        "snapshot" "快照版 (最新功能)")
-
-    case "$choice" in
-        snapshot|2) CHANNEL="snapshot" ;;
-        *) CHANNEL="stable" ;;
-    esac
-    log_info "已选择通道: $CHANNEL"
+    # This repository publishes stable builds only.
+    CHANNEL=stable
+    log_info "使用 Joan-bbs 稳定版"
 }
 
 check_root() {
@@ -361,20 +355,6 @@ download_stdout() {
     fi
 }
 
-is_valid_snapshot_tag() {
-    tag="$1"
-    case "$tag" in
-        Snapshot-*)
-            suffix="${tag#Snapshot-}"
-            case "$suffix" in
-                ""|*[!0-9]*) return 1 ;;
-                *) return 0 ;;
-            esac
-            ;;
-        *) return 1 ;;
-    esac
-}
-
 verify_binary_checksum() {
     download_url="$1"
     file_path="$2"
@@ -425,18 +405,7 @@ get_download_url() {
     arch="$1"
     file_name="Lite-linux-${arch}"
 
-    if [ "$CHANNEL" = "snapshot" ]; then
-        log_info "获取最新 snapshot 版本..." >&2
-        latest_snapshot=$(download_stdout "https://api.github.com/repos/${REPO}/releases" | grep '"tag_name"' | grep 'Snapshot-' | head -n 1 | sed -e 's/.*"tag_name": *"//' -e 's/".*//')
-        if [ -z "$latest_snapshot" ] || ! is_valid_snapshot_tag "$latest_snapshot"; then
-            log_error "未找到有效的 snapshot 版本" >&2
-            return 1
-        fi
-        log_info "最新 snapshot 版本: $latest_snapshot" >&2
-        printf 'https://github.com/%s/releases/download/%s/%s\n' "$REPO" "$latest_snapshot" "$file_name"
-    else
-        printf 'https://github.com/%s/releases/latest/download/%s\n' "$REPO" "$file_name"
-    fi
+    printf 'https://github.com/%s/releases/latest/download/%s\n' "$REPO" "$file_name"
 }
 
 write_env_file() {
@@ -874,9 +843,67 @@ install_binary() {
     fi
 }
 
+# Check the local listener, not an external reverse proxy or a cached page.
+lite_probe() (
+    port=$(read_listen_port)
+    case "$port" in ''|*[!0-9]*) return 1 ;; esac
+    [ "$port" -ge 1 ] && [ "$port" -le 65535 ] || return 1
+    for scheme in http https; do
+        url="$scheme://127.0.0.1:$port/ping"
+        if command -v curl >/dev/null 2>&1; then
+            # TLS may carry the public hostname. Only probe numeric loopback.
+            body=$(curl -q --noproxy '*' -kfs --max-time 3 "$url") || continue
+        elif command -v wget >/dev/null 2>&1; then
+            body=$(http_proxy= https_proxy= no_proxy=127.0.0.1 wget -T 3 -qO- "$url") || continue
+        else
+            body=$(uclient-fetch -Y off -T 3 -O- "$url" 2>/dev/null) || continue
+        fi
+        [ "$body" = pong ] && exit 0
+    done
+    exit 1
+)
+
+wait_for_lite_ready() (
+    good=0
+    attempt=0
+    while [ "$attempt" -lt 60 ]; do
+        if service_is_active && lite_probe; then
+            good=$((good+1))
+            [ "$good" -lt 3 ] || exit 0
+        else
+            good=0
+        fi
+        attempt=$((attempt+1))
+        sleep 2
+    done
+    exit 1
+)
+
+# Only copy data while the managed service is stopped. Keep the last
+# successful snapshot until the replacement has passed its health checks.
+save_upgrade_files() (
+    umask 077
+    mkdir -m 700 "$backup_dir" || exit 1
+    cp -p "$BINARY_PATH" "$backup_path" || exit 1
+    if [ -d "$DATA_DIR/data" ]; then
+        cp -a "$DATA_DIR/data/." "$backup_dir/data" || exit 1
+    fi
+)
+
+keep_upgrade_files() (
+    last="$INSTALL_DIR/.lite-previous"
+    if [ -d "$last" ] && [ ! -L "$last" ] && [ -f "$last/.lite-managed-backup" ]; then
+        mv "$last" "$backup_dir/old" || exit 1
+    fi
+    [ ! -e "$last" ] && [ ! -L "$last" ] || exit 1
+    touch "$backup_dir/.lite-managed-backup" && mv "$backup_dir" "$last" || exit 1
+    if [ -f "$last/old/.lite-managed-backup" ]; then rm -rf "$last/old"; fi
+)
+
 restore_upgrade_backup() {
     rm -f "$download_path"
-    service_ctl stop >/dev/null 2>&1 || true
+    service_ctl stop >/dev/null 2>&1 || return 1
+    if service_is_active; then return 1; fi
     restore_tmp="${BINARY_PATH}.restore.$$"
     if ! cp "$backup_path" "$restore_tmp"; then
         rm -f "$restore_tmp"
@@ -889,7 +916,7 @@ restore_upgrade_backup() {
         return 1
     fi
     service_ctl start || return 1
-    wait_for_service_active
+    wait_for_lite_ready
 }
 
 upgrade_lite() {
@@ -954,14 +981,12 @@ upgrade_lite() {
         return 1
     fi
 
-    log_step "备份当前二进制文件..."
-    backup_path="${BINARY_PATH}.backup.$(date +%Y%m%d_%H%M%S)"
-    if [ -e "$backup_path" ]; then
-        backup_path="${backup_path}.$$"
-    fi
-    if ! cp "$BINARY_PATH" "$backup_path"; then
+    log_step "备份旧程序和本地 data 目录..."
+    backup_dir="$INSTALL_DIR/.lite-upgrade.$(date +%Y%m%d_%H%M%S).$$"
+    backup_path="$backup_dir/Lite"
+    if service_is_active || ! save_upgrade_files; then
         rm -f "$download_path"
-        log_error "备份当前二进制文件失败，升级已取消"
+        log_error "未能停服或备份，升级已取消，请检查磁盘空间及 $backup_dir"
         if service_ctl start && wait_for_service_active; then
             ui_msgbox "错误" "备份当前版本失败，升级已取消并已重新启动原服务。"
         else
@@ -1011,13 +1036,11 @@ upgrade_lite() {
     fi
 
     log_step "重启 Lite 服务..."
-    service_ctl start
-
-    if wait_for_service_active; then
-        rm -f "$backup_path"
-        ui_msgbox "升级完成" "Lite 升级成功 (通道: $CHANNEL)。后台一键更新已启用。"
+    if service_ctl start && wait_for_lite_ready; then
+        if keep_upgrade_files; then backup_dir="$INSTALL_DIR/.lite-previous"; fi
+        ui_msgbox "升级完成" "Lite 已连续三次通过 /ping 检查。升级前备份：$backup_dir"
     else
-        log_error "新版本服务未能启动，正在从本次备份恢复"
+        log_error "健康检查失败，恢复旧程序。数据备份位于 $backup_dir，未覆盖现有数据。"
         if restore_upgrade_backup; then
             ui_msgbox "错误" "新版本未能启动，已恢复并重新启动原版本。"
         else
