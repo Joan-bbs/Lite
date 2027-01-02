@@ -624,7 +624,20 @@ valid_lite_domain() (
     '
 )
 
+lite_http_host() (
+    for host in 127.0.0.1 '[::1]'; do
+        base="http://$host:$1"
+        if [ "$(curl -q --noproxy '*' -gfs --max-time 3 "$base/ping")" = pong ] ||
+           curl -q --noproxy '*' -gfs --max-time 3 "$base/api/install/status" | grep -Eq '"required"[[:space:]]*:[[:space:]]*(true|false)'; then
+            printf '%s\n' "$host"
+            exit 0
+        fi
+    done
+    exit 1
+)
+
 lite_caddy_config() {
+    case "${3:-127.0.0.1}" in '127.0.0.1'|'[::1]') ;; *) return 1 ;; esac
     valid_lite_domain "$1" || return 1
     case "$2" in ''|*[!0-9]*|0*|80|443) return 1 ;; esac
     [ "$2" -le 65535 ] || return 1
@@ -636,7 +649,7 @@ lite_caddy_config() {
     }
 }
 $1 {
-    reverse_proxy 127.0.0.1:$2
+    reverse_proxy ${3:-127.0.0.1}:$2
 }
 EOF
 }
@@ -710,7 +723,7 @@ setup_lite_caddy() (
     for tool in curl ss tar sha256sum install; do
         command -v "$tool" >/dev/null || { log_error "缺少 $tool，请安装后重试"; return 1; }
     done
-    curl -q -sS --noproxy '*' --max-time 5 -o /dev/null "http://127.0.0.1:$port/" || {
+    upstream=$(lite_http_host "$port") || {
         log_error "本机 Lite HTTP 无响应，请检查端口和内置 HTTPS。"; return 1
     }
     existing=no
@@ -729,7 +742,7 @@ setup_lite_caddy() (
     fi
     work=$(mktemp -d /opt/.lite-https.XXXXXX) || return 1
     trap 'rm -rf "$work"' EXIT
-    lite_caddy_config "$domain" "$port" > "$work/Caddyfile" || return 1
+    lite_caddy_config "$domain" "$port" "$upstream" > "$work/Caddyfile" || return 1
     if [ "$existing" = yes ]; then
         binary=$LITE_CADDY_DIR/caddy
         cp "$LITE_CADDY_DIR/Caddyfile" "$work/previous" || return 1
@@ -854,23 +867,39 @@ install_binary() {
 }
 
 # Check the local listener, not an external reverse proxy or a cached page.
+lite_get_local() (
+    if command -v curl >/dev/null 2>&1; then
+        curl -q --noproxy '*' -gkfs --max-time 3 "$1"
+    elif command -v wget >/dev/null 2>&1; then
+        http_proxy= https_proxy= no_proxy=127.0.0.1,::1 wget -T 3 -qO- "$1"
+    else
+        uclient-fetch -Y off -T 3 -O- "$1" 2>/dev/null
+    fi
+)
+
+lite_build_id() {
+    doc=$(tr -d '[:space:]')
+    version=$(printf '%s' "$doc" | sed -n 's/.*"version":"\([^"]*\)".*/\1/p')
+    hash=$(printf '%s' "$doc" | sed -n 's/.*"hash":"\([^"]*\)".*/\1/p')
+    [ -n "$version" ] && [ -n "$hash" ] || return 1
+    printf '%s@%s\n' "$version" "$hash"
+}
+
 lite_probe() (
     port=$(read_listen_port)
-    case "$port" in ''|*[!0-9]*) return 1 ;; esac
-    [ "$port" -ge 1 ] && [ "$port" -le 65535 ] || return 1
+    case "$port" in ''|*[!0-9]*) exit 1 ;; esac
+    [ "$port" -ge 1 ] && [ "$port" -le 65535 ] || exit 1
     for host in 127.0.0.1 '[::1]'; do
-      for scheme in http https; do
-        url="$scheme://$host:$port/ping"
-        if command -v curl >/dev/null 2>&1; then
-            # TLS may carry the public hostname. Only probe numeric loopback.
-            body=$(curl -q --noproxy '*' -kfs --max-time 3 "$url") || continue
-        elif command -v wget >/dev/null 2>&1; then
-            body=$(http_proxy= https_proxy= no_proxy=127.0.0.1,::1 wget -T 3 -qO- "$url") || continue
-        else
-            body=$(uclient-fetch -Y off -T 3 -O- "$url" 2>/dev/null) || continue
-        fi
-        [ "$body" = pong ] && exit 0
-      done
+        for scheme in http https; do
+            base="$scheme://$host:$port"
+            body=$(lite_get_local "$base/ping") || continue
+            [ "$body" = pong ] || continue
+            if [ -n "$1" ]; then
+                observed=$(lite_get_local "$base/api/version" | lite_build_id) || continue
+                [ "$observed" = "$1" ] || continue
+            fi
+            exit 0
+        done
     done
     exit 1
 )
@@ -879,7 +908,7 @@ wait_for_lite_ready() (
     good=0
     attempt=0
     while [ "$attempt" -lt 60 ]; do
-        if service_is_active && lite_probe; then
+        if service_is_active && lite_probe "$1"; then
             good=$((good+1))
             [ "$good" -lt 3 ] || exit 0
         else
@@ -1050,9 +1079,10 @@ upgrade_lite() {
     fi
 
     log_step "重启 Lite 服务..."
-    if service_ctl start && wait_for_lite_ready; then
+    if expected_build=$("$BINARY_PATH" version --json | lite_build_id) &&
+       service_ctl start && wait_for_lite_ready "$expected_build"; then
         if keep_upgrade_files; then backup_dir="$INSTALL_DIR/.lite-previous"; fi
-        ui_msgbox "升级完成" "Lite 已连续三次通过 /ping 检查。升级前备份：$backup_dir"
+        ui_msgbox "升级完成" "Lite 已连续三次通过 /ping 和版本检查。升级前备份：$backup_dir"
     else
         log_error "健康检查失败，恢复旧程序。数据备份位于 $backup_dir，未覆盖现有数据。"
         if restore_upgrade_backup; then
@@ -1063,6 +1093,22 @@ upgrade_lite() {
         return 1
     fi
 }
+
+stop_and_confirm() (
+    service_ctl stop || exit 1
+    case "$(current_service_manager)" in
+        systemd)
+            state=$(systemctl show "$(service_unit)" -p ActiveState --value) || exit 1
+            case "$state" in inactive|failed) ;; *) exit 1 ;; esac
+            [ "$(systemctl show "$(service_unit)" -p MainPID --value)" = 0 ] || exit 1
+            ;;
+        procd)
+            if service_is_active; then exit 1; fi
+            ;;
+        *) exit 1 ;;
+    esac
+    exit 0
+)
 
 uninstall_lite() {
     log_step "卸载 Lite..."
@@ -1079,30 +1125,36 @@ uninstall_lite() {
 
     if service_available; then
         log_step "停止并禁用服务..."
-        service_ctl stop >/dev/null 2>&1 || true
+        stop_and_confirm || {
+            ui_msgbox "错误" "无法确认服务已停止，已取消卸载，保留程序和配置。"
+            return 1
+        }
         manager=$(current_service_manager)
         case "$manager" in
             systemd)
-                systemctl disable "$(service_unit)" >/dev/null 2>&1 || true
-                rm -f "$(systemd_unit_file)"
-                systemctl daemon-reload
+                systemctl disable "$(service_unit)" || return 1
+                rm -f "$(systemd_unit_file)" || return 1
+                systemctl daemon-reload || return 1
                 log_success "systemd 服务已删除"
                 ;;
             procd)
                 script=$(initd_script)
                 if [ -x "$script" ]; then
-                    "$script" disable >/dev/null 2>&1 || true
-                    rm -f "$script"
+                    "$script" disable || return 1
+                    rm -f "$script" || return 1
                 fi
                 rm -f "$(pid_file)"
                 log_success "procd 服务已删除"
                 ;;
         esac
+    else
+        log_error "无法确认服务已停止，已取消卸载。"
+        return 1
     fi
 
-    if lite_caddy_owned; then disable_lite_caddy || log_error "请手动停用 lite-caddy"; fi
+    if lite_caddy_owned; then disable_lite_caddy || return 1; fi
     log_step "删除二进制文件..."
-    rm -f "$BINARY_PATH"
+    rm -f "$BINARY_PATH" || return 1
     rmdir "$INSTALL_DIR" 2>/dev/null || log_info "数据目录 $INSTALL_DIR 不为空，未删除"
     log_success "Lite 二进制文件已删除"
     ui_msgbox "卸载完成" "Lite 卸载完成。\n\n数据文件保留在 $DATA_DIR"
@@ -1164,35 +1216,35 @@ show_logs() {
 restart_service() {
     if ! is_installed; then
         ui_msgbox "错误" "Lite 未安装。"
-        return
+        return 1
     fi
     if ! service_available; then
         ui_msgbox "错误" "未检测到 systemd 或 OpenWrt procd。无法重启服务。"
-        return
+        return 1
     fi
     log_step "重启 Lite 服务..."
-    service_ctl restart 2>/dev/null || {
-        service_ctl stop >/dev/null 2>&1 || true
-        service_ctl start
-    }
-    if wait_for_service_active; then
+    if service_ctl restart && wait_for_service_active; then
         ui_msgbox "成功" "服务重启成功。"
     else
         ui_msgbox "错误" "服务重启失败，请检查日志。"
+        return 1
     fi
 }
 
 stop_service() {
     if ! is_installed; then
         ui_msgbox "错误" "Lite 未安装。"
-        return
+        return 1
     fi
     if ! service_available; then
         ui_msgbox "错误" "未检测到 systemd 或 OpenWrt procd。无法停止服务。"
-        return
+        return 1
     fi
     log_step "停止 Lite 服务..."
-    service_ctl stop
+    if ! stop_and_confirm; then
+        ui_msgbox "错误" "无法确认 Lite 已停止，请检查服务状态。"
+        return 1
+    fi
     ui_msgbox "成功" "服务已停止。"
 }
 
