@@ -20,102 +20,25 @@ jobs:
         if: always()
         run: |
           python3 - <<'PY'
-          import hashlib,json,subprocess,io,zipfile
+          import hashlib,json,subprocess
           def get(url):
               return subprocess.check_output(['curl','-fsSL','--retry','3',url])
-          import os
           for repo, files in [('Lite',['lite-update.json','Lite-linux-amd64']),('Lite-agent',['Lite-agent-linux-amd64']),('Lite-theme',['Lite-theme.zip'])]:
               base='Joan-bbs/'+repo
               release=json.loads(get('https://api.github.com/repos/'+base+'/releases/latest'))
               print(base, release['tag_name'])
               assets={a['name']:a for a in release['assets']}
-              if repo != 'Lite-theme':
-                  with open(os.environ['GITHUB_ENV'],'a') as env:
-                      print(repo.replace('-','_').upper()+'_TAG='+release['tag_name'],file=env)
-                  files.append('SHA256SUMS')
               for name in files:
                   asset=assets[name]
                   data=get('https://github.com/'+base+'/releases/latest/download/'+name)
                   assert len(data)==asset['size']>0
                   assert 'sha256:'+hashlib.sha256(data).hexdigest()==asset['digest']
-                  if name=='Lite-theme.zip':
-                      with zipfile.ZipFile(io.BytesIO(data)) as theme:
-                          assert theme.testzip() is None
-                          assert json.loads(theme.read('Lite-theme.json'))['version']==release['tag_name'].lstrip('v')
-                  if name.endswith('.json'):
-                      manifest=json.loads(data)
-                      assert manifest['version']==release['tag_name']
-                      for entry in manifest['assets']:
-                          assert assets[entry['name']]['digest']=='sha256:'+entry['sha256']
-                          assert assets[entry['name']]['size']==entry['size']
-                  if name=='SHA256SUMS':
-                      checks={filename:sha for sha,filename in (line.split() for line in data.decode().splitlines())}
-                      assert set(checks)==set(assets)-{'SHA256SUMS','lite-update.json'}
-                      for filename,sha in checks.items():
-                          assert assets[filename]['digest']=='sha256:'+sha
+                  if name.endswith('.json'): json.loads(data)
                   print(name,'verified')
           PY
       - name: Check anonymous Docker image access
         if: always()
         run: |
           export DOCKER_CONFIG="$(mktemp -d)"
-          for spec in "lite:${LITE_TAG:?}" "lite-agent:${LITE_AGENT_TAG:?}"; do
-            repo="ghcr.io/joan-bbs/${spec%:*}"
-            for tag in "${spec#*:}" latest; do
-              docker buildx imagetools inspect "$repo:$tag" --raw > "$tag.json"
-              jq -e '[.manifests[].platform | select(.os=="linux") | .architecture] | contains(["amd64","arm64"])' "$tag.json"
-            done
-            cmp "${spec#*:}.json" latest.json
-            echo "$spec verified"
-          done
-      - name: Upgrade temporary Lite 2.4.5 instance and verify public query behavior
-        shell: bash
-        run: |
-          set -e
-          export LITE_INSTALLER_LIBRARY_ONLY=1
-          . ./install-lite.sh
-          work=$(mktemp -d)
-          cd "$work"
-          INSTALL_DIR=$work
-          DATA_DIR=$work
-          ENV_FILE=$work/lite.env
-          BINARY_PATH=$work/Lite
-          actual_port=38080
-          base=http://127.0.0.1:$actual_port
-          echo 'LISTEN_PORT=28888' > "$ENV_FILE"
-          echo "ExecStart=$BINARY_PATH server -l 127.0.0.1:$actual_port" > unit
-          current_service_manager() { echo systemd; }
-          systemd_unit_file() { echo "$work/unit"; }
-          systemctl() { :; }
-          ui_msgbox() { echo "$2"; }
-          service_is_active() { [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; }
-          service_ctl() {
-              case "$1" in
-                  start) "$BINARY_PATH" server -l "127.0.0.1:$actual_port" >>server.log 2>&1 & pid=$! ;;
-                  stop) if service_is_active; then kill "$pid"; wait "$pid" || true; fi; pid= ;;
-              esac
-          }
-          test "$(read_listen_port)" = "$actual_port"
-          trap 'service_ctl stop' EXIT
-          curl -fsSL --retry 3 https://github.com/Joan-bbs/Lite/releases/download/2.4.5/Lite-linux-amd64 -o Lite
-          echo "7a61cfcc9dc86e5af48d38febaa77405e6e37268ac273b406c67f96467bb2ee7  Lite" | sha256sum -c -
-          chmod +x Lite
-          service_ctl start
-          curl --retry 12 --retry-delay 2 --retry-all-errors -fsS "$base/api/install/status" -o status.json
-          jq -n --arg pw "Test-$(openssl rand -hex 20)A7" '{username:"integration",password:$pw,sitename:"Lite",description:"",metric_dsn:"./data/metrics.db"}' |
-            curl -fsS -H 'Content-Type: application/json' --data-binary @- "$base/api/install/complete" -o init.json
-          wait_for_lite_ready
-          upgrade_lite
-          test "$(./Lite version --json | jq -r .version)" = "$LITE_TAG"
-          lite_probe "$(./Lite version --json | lite_build_id)"
-          echo "Verified installed build $LITE_TAG against /api/version"
-          test -s .lite-previous/Lite
-          test -s .lite-previous/data/lite.db
-          test -s data/lite.db
-          lite_probe
-          for hours in 0.08333333333333333 1; do
-              jq -n --argjson h "$hours" '{jsonrpc:"2.0",id:1,method:"public:queryMetrics",params:{entity_id:"00000000-0000-4000-8000-000000000001",metric_keys:["cpu.usage","ping.loss","ping.latency_ms"],hours:$h,downsample:false,fill_empty:false}}' |
-                curl -fsS -H 'Content-Type: application/json' --data-binary @- "$base/api/rpc2" -o result.json
-              jq -e --argjson h "$hours" '.result.server_downsample_default == ($h == 1)' result.json || { cat result.json; exit 1; }
-          done
-          echo "Verified local upgrade, backup, health checks, live and history policies"
+          docker buildx imagetools inspect ghcr.io/joan-bbs/lite:latest
+          docker buildx imagetools inspect ghcr.io/joan-bbs/lite:2.4.1

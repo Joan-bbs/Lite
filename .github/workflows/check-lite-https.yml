@@ -10,9 +10,6 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    strategy:
-      matrix:
-        host: ["127.0.0.1", "::1"]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,24 +29,20 @@ jobs:
           LITE_CADDY_DIR=$(mktemp -d)
           cd "$LITE_CADDY_DIR"
           lite_caddy_binary "$PWD"
-          bind="${{ matrix.host }}"
-          upstream="$bind"
-          if [ "$bind" = "::1" ]; then upstream='[::1]'; fi
-          lite_caddy_config lite.example.com 27777 "$upstream" > Caddyfile
+          lite_caddy_config lite.example.com 27777 > Caddyfile
           ./caddy validate --config Caddyfile --adapter caddyfile
           lite_caddy_unit > lite-caddy.service
           systemd-analyze verify "$PWD/lite-caddy.service"
           sed -i -e '1a\    skip_install_trust\n    auto_https disable_redirects' -e 's/^lite.example.com {/https:\/\/localhost:8443 {\n    tls internal/' Caddyfile
           mkdir www
           echo lite-ok > www/index.html
-          echo pong > www/ping
-          python3 -m http.server 27777 -b "$bind" -d www &
+          python3 -m http.server 27777 -b 127.0.0.1 -d www &
           backend=$!
           ./caddy run --config Caddyfile --adapter caddyfile &
           proxy=$!
           trap 'kill "$proxy" "$backend" || true' EXIT
           for i in 1 2 3 4 5; do
             sleep 1
-            if [ "$(lite_http_host 27777)" = "$upstream" ] && curl -fsS --cacert "$XDG_DATA_HOME/caddy/pki/authorities/local/root.crt" https://localhost:8443/ | grep -qx lite-ok; then exit 0; fi
+            if curl -fsS --cacert "$XDG_DATA_HOME/caddy/pki/authorities/local/root.crt" https://localhost:8443/ | grep -qx lite-ok; then exit 0; fi
           done
           exit 1

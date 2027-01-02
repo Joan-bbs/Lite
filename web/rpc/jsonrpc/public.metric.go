@@ -156,24 +156,6 @@ func publicListMetricDefinitions(ctx context.Context, _ *rpc.JsonRpcRequest) (an
 	return out, nil
 }
 
-// Only the public dashboard's short, current, single-node live queries
-// may skip averaging. Historical and multi-node requests keep their limits.
-func publicLiveWindow(p publicMetricQueryParams, keys, ids []string) bool {
-	if len(ids) != 1 || ids[0] == "" || p.EntityID != ids[0] || len(p.EntityIDs) != 0 ||
-		p.Hours <= 0 || p.Hours > 5.0/60 || p.Start != nil || p.StartTime != nil || p.End != nil || p.EndTime != nil ||
-		p.Downsample == nil || *p.Downsample || resolveMetricFillEmpty(p) || len(p.Tags) > 0 || len(keys) == 0 {
-		return false
-	}
-	for _, key := range keys {
-		switch key {
-		case "ping.latency_ms", "ping.loss", "cpu.usage", "memory.used", "swap.used", "disk.used", "connections.tcp", "connections.udp":
-		default:
-			return false
-		}
-	}
-	return true
-}
-
 func publicQueryMetrics(ctx context.Context, req *rpc.JsonRpcRequest) (any, *rpc.JsonRpcError) {
 	var params publicMetricQueryParams
 	if err := req.BindParams(&params); err != nil {
@@ -198,7 +180,6 @@ func publicQueryMetrics(ctx context.Context, req *rpc.JsonRpcRequest) (any, *rpc
 	}
 
 	isLogin := isLoginFromCtx(ctx)
-	live := !isLogin && publicLiveWindow(params, metricKeys, entityIDs)
 	const (
 		maxAnonymousMetricWindow       = 90 * 24 * time.Hour
 		maxAnonymousMetricSeriesBudget = 64
@@ -211,11 +192,9 @@ func publicQueryMetrics(ctx context.Context, req *rpc.JsonRpcRequest) (any, *rpc
 		if len(metricKeys)*maxInt(1, len(entityIDs)) > maxAnonymousMetricSeriesBudget {
 			return nil, rpc.MakeError(rpc.InvalidParams, "requested series count exceeds anonymous limit", nil)
 		}
-		if !live {
-			forceTrue := true
-			params.Downsample = &forceTrue
-			params.ServerDownsample = &forceTrue
-		}
+		forceTrue := true
+		params.Downsample = &forceTrue
+		params.ServerDownsample = &forceTrue
 	}
 
 	downsample := true
@@ -275,7 +254,7 @@ func publicQueryMetrics(ctx context.Context, req *rpc.JsonRpcRequest) (any, *rpc
 			maxPoints = maxAnonymousMetricPoints
 		}
 		metricDownsample := resolveMetricDownsample(metricKey, params)
-		if !isLogin && !live {
+		if !isLogin {
 			metricDownsample = true
 		}
 		algorithm := resolveMetricAggregation(metricKey, params)
@@ -366,10 +345,6 @@ func publicQueryMetrics(ctx context.Context, req *rpc.JsonRpcRequest) (any, *rpc
 			}
 			if item.FillEmpty {
 				split = adaptiveFillPublicMetricSeries(split, start, end)
-			}
-			if live && len(split.Points) > maxAnonymousMetricPoints {
-				split.Points = split.Points[len(split.Points)-maxAnonymousMetricPoints:]
-				split.Count = len(split.Points)
 			}
 			series = append(series, split)
 		}

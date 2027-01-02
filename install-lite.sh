@@ -148,9 +148,15 @@ show_banner() {
 }
 
 select_channel() {
-    # This repository publishes stable builds only.
-    CHANNEL=stable
-    log_info "使用 Joan-bbs 稳定版"
+    choice=$(ui_menu "选择发布通道" "请选择要使用的发布通道：" \
+        "stable" "稳定版 (推荐)" \
+        "snapshot" "快照版 (最新功能)")
+
+    case "$choice" in
+        snapshot|2) CHANNEL="snapshot" ;;
+        *) CHANNEL="stable" ;;
+    esac
+    log_info "已选择通道: $CHANNEL"
 }
 
 check_root() {
@@ -355,6 +361,20 @@ download_stdout() {
     fi
 }
 
+is_valid_snapshot_tag() {
+    tag="$1"
+    case "$tag" in
+        Snapshot-*)
+            suffix="${tag#Snapshot-}"
+            case "$suffix" in
+                ""|*[!0-9]*) return 1 ;;
+                *) return 0 ;;
+            esac
+            ;;
+        *) return 1 ;;
+    esac
+}
+
 verify_binary_checksum() {
     download_url="$1"
     file_path="$2"
@@ -405,7 +425,18 @@ get_download_url() {
     arch="$1"
     file_name="Lite-linux-${arch}"
 
-    printf 'https://github.com/%s/releases/latest/download/%s\n' "$REPO" "$file_name"
+    if [ "$CHANNEL" = "snapshot" ]; then
+        log_info "获取最新 snapshot 版本..." >&2
+        latest_snapshot=$(download_stdout "https://api.github.com/repos/${REPO}/releases" | grep '"tag_name"' | grep 'Snapshot-' | head -n 1 | sed -e 's/.*"tag_name": *"//' -e 's/".*//')
+        if [ -z "$latest_snapshot" ] || ! is_valid_snapshot_tag "$latest_snapshot"; then
+            log_error "未找到有效的 snapshot 版本" >&2
+            return 1
+        fi
+        log_info "最新 snapshot 版本: $latest_snapshot" >&2
+        printf 'https://github.com/%s/releases/download/%s/%s\n' "$REPO" "$latest_snapshot" "$file_name"
+    else
+        printf 'https://github.com/%s/releases/latest/download/%s\n' "$REPO" "$file_name"
+    fi
 }
 
 write_env_file() {
@@ -417,54 +448,44 @@ EOF
     chmod 600 "$ENV_FILE"
 }
 
-# Accept -l ADDR, --listen=ADDR and systemd's effective argv[] form.
-lite_exec_port() {
-    awk '
-        /^([[:space:]]*ExecStart[[:space:]]*=|.*argv\[\]=)/ {
-            sub(/^.*argv\[\]=/, "")
-            sub(/^[[:space:]]*ExecStart[[:space:]]*=/, "")
-            gsub(/["\047]/, "")
-            for (i=1; i<=NF; i++) {
-                if ($i == ";") break
-                if ($i == "-l" || $i == "--listen") addr=$(++i)
-                else if ($i ~ /^(-l|--listen)=/) { addr=$i; sub(/^[^=]*=/,"",addr) }
-                else continue
-                sub(/^.*:/,"",addr)
-                if (addr ~ /^[0-9]+$/ && addr+0>0 && addr+0<65536) port=addr
-            }
-        }
-        END { if (port) print port }
-    '
-}
-
-read_listen_port() (
-    manager=$(current_service_manager)
-    if [ "$manager" = systemd ]; then
-        port=$(systemctl show "$(service_unit)" --property=ExecStart --value 2>/dev/null | lite_exec_port)
-        if [ -z "$port" ]; then
-            unit=$(systemd_unit_file)
-            if [ -f "$unit" ]; then port=$(lite_exec_port < "$unit"); fi
-        fi
-        if [ -z "$port" ]; then
-            port=$(systemctl show "$(service_unit)" --property=Environment --value 2>/dev/null |
-                tr ' ' '\n' | sed -n 's/^LITE_LISTEN=.*:\([0-9][0-9]*\)"*$/\1/p' | tail -n 1)
-        fi
-        if [ -n "$port" ]; then printf '%s\n' "$port"; exit 0; fi
+read_listen_port() {
+    if [ -n "$LISTEN_PORT" ]; then
+        printf '%s\n' "$LISTEN_PORT"
+        return
     fi
-    if [ -n "$LISTEN_PORT" ]; then printf '%s\n' "$LISTEN_PORT"; exit 0; fi
     if [ -f "$ENV_FILE" ]; then
-        port=$(sed -n 's/^LISTEN_PORT=["'\'']*\([0-9][0-9]*\)["'\'']*$/\1/p' "$ENV_FILE" | tail -n 1)
-        if [ -n "$port" ]; then printf '%s\n' "$port"; exit 0; fi
-    fi
-    if [ "$manager" = procd ]; then
-        script=$(initd_script)
-        if [ -f "$script" ]; then
-            port=$(sed -n 's/^PORT="\([0-9][0-9]*\)".*/\1/p' "$script" | head -n 1)
-            if [ -n "$port" ]; then printf '%s\n' "$port"; exit 0; fi
+        # shellcheck disable=SC1090
+        . "$ENV_FILE"
+        if [ -n "$LISTEN_PORT" ]; then
+            printf '%s\n' "$LISTEN_PORT"
+            return
         fi
+    fi
+    extracted=$(extract_listen_port_from_service)
+    if [ -n "$extracted" ]; then
+        printf '%s\n' "$extracted"
+        return
     fi
     printf '%s\n' "$DEFAULT_PORT"
-)
+}
+
+extract_listen_port_from_service() {
+    manager=$(current_service_manager)
+    case "$manager" in
+        systemd)
+            unit=$(systemd_unit_file)
+            if [ -f "$unit" ]; then
+                sed -n 's/.*0\.0\.0\.0:\([0-9][0-9]*\).*/\1/p' "$unit" | head -n 1
+            fi
+            ;;
+        procd)
+            script=$(initd_script)
+            if [ -f "$script" ]; then
+                sed -n 's/^PORT="\([0-9][0-9]*\)".*/\1/p' "$script" | head -n 1
+            fi
+            ;;
+    esac
+}
 
 create_systemd_service() {
     port="$1"
@@ -624,20 +645,7 @@ valid_lite_domain() (
     '
 )
 
-lite_http_host() (
-    for host in 127.0.0.1 '[::1]'; do
-        base="http://$host:$1"
-        if [ "$(curl -q --noproxy '*' -gfs --max-time 3 "$base/ping")" = pong ] ||
-           curl -q --noproxy '*' -gfs --max-time 3 "$base/api/install/status" | grep -Eq '"required"[[:space:]]*:[[:space:]]*(true|false)'; then
-            printf '%s\n' "$host"
-            exit 0
-        fi
-    done
-    exit 1
-)
-
 lite_caddy_config() {
-    case "${3:-127.0.0.1}" in '127.0.0.1'|'[::1]') ;; *) return 1 ;; esac
     valid_lite_domain "$1" || return 1
     case "$2" in ''|*[!0-9]*|0*|80|443) return 1 ;; esac
     [ "$2" -le 65535 ] || return 1
@@ -649,7 +657,7 @@ lite_caddy_config() {
     }
 }
 $1 {
-    reverse_proxy ${3:-127.0.0.1}:$2
+    reverse_proxy 127.0.0.1:$2
 }
 EOF
 }
@@ -723,7 +731,7 @@ setup_lite_caddy() (
     for tool in curl ss tar sha256sum install; do
         command -v "$tool" >/dev/null || { log_error "缺少 $tool，请安装后重试"; return 1; }
     done
-    upstream=$(lite_http_host "$port") || {
+    curl -q -sS --noproxy '*' --max-time 5 -o /dev/null "http://127.0.0.1:$port/" || {
         log_error "本机 Lite HTTP 无响应，请检查端口和内置 HTTPS。"; return 1
     }
     existing=no
@@ -742,7 +750,7 @@ setup_lite_caddy() (
     fi
     work=$(mktemp -d /opt/.lite-https.XXXXXX) || return 1
     trap 'rm -rf "$work"' EXIT
-    lite_caddy_config "$domain" "$port" "$upstream" > "$work/Caddyfile" || return 1
+    lite_caddy_config "$domain" "$port" > "$work/Caddyfile" || return 1
     if [ "$existing" = yes ]; then
         binary=$LITE_CADDY_DIR/caddy
         cp "$LITE_CADDY_DIR/Caddyfile" "$work/previous" || return 1
@@ -866,87 +874,9 @@ install_binary() {
     fi
 }
 
-# Check the local listener, not an external reverse proxy or a cached page.
-lite_get_local() (
-    if command -v curl >/dev/null 2>&1; then
-        curl -q --noproxy '*' -gkfs --max-time 3 "$1"
-    elif command -v wget >/dev/null 2>&1; then
-        http_proxy= https_proxy= no_proxy=127.0.0.1,::1 wget -T 3 -qO- "$1"
-    else
-        uclient-fetch -Y off -T 3 -O- "$1" 2>/dev/null
-    fi
-)
-
-lite_build_id() {
-    doc=$(tr -d '[:space:]')
-    version=$(printf '%s' "$doc" | sed -n 's/.*"version":"\([^"]*\)".*/\1/p')
-    hash=$(printf '%s' "$doc" | sed -n 's/.*"hash":"\([^"]*\)".*/\1/p')
-    [ -n "$version" ] && [ -n "$hash" ] || return 1
-    printf '%s@%s\n' "$version" "$hash"
-}
-
-lite_probe() (
-    port=$(read_listen_port)
-    case "$port" in ''|*[!0-9]*) exit 1 ;; esac
-    [ "$port" -ge 1 ] && [ "$port" -le 65535 ] || exit 1
-    for host in 127.0.0.1 '[::1]'; do
-        for scheme in http https; do
-            base="$scheme://$host:$port"
-            body=$(lite_get_local "$base/ping") || continue
-            [ "$body" = pong ] || continue
-            if [ -n "$1" ]; then
-                observed=$(lite_get_local "$base/api/version" | lite_build_id) || continue
-                [ "$observed" = "$1" ] || continue
-            fi
-            exit 0
-        done
-    done
-    exit 1
-)
-
-wait_for_lite_ready() (
-    good=0
-    attempt=0
-    while [ "$attempt" -lt 60 ]; do
-        if service_is_active && lite_probe "$1"; then
-            good=$((good+1))
-            [ "$good" -lt 3 ] || exit 0
-        else
-            good=0
-        fi
-        attempt=$((attempt+1))
-        sleep 2
-    done
-    exit 1
-)
-
-# Only copy data while the managed service is stopped. Keep the last
-# successful snapshot until the replacement has passed its health checks.
-save_upgrade_files() (
-    umask 077
-    mkdir -m 700 "$backup_dir" || exit 1
-    trap 'rm -rf "$backup_dir"' EXIT
-    cp -p "$BINARY_PATH" "$backup_path" || exit 1
-    if [ -d "$DATA_DIR/data" ]; then
-        cp -a "$DATA_DIR/data/." "$backup_dir/data" || exit 1
-    fi
-    trap - EXIT
-)
-
-keep_upgrade_files() (
-    last="$INSTALL_DIR/.lite-previous"
-    if [ -d "$last" ] && [ ! -L "$last" ] && [ -f "$last/.lite-managed-backup" ]; then
-        mv "$last" "$backup_dir/old" || exit 1
-    fi
-    [ ! -e "$last" ] && [ ! -L "$last" ] || exit 1
-    touch "$backup_dir/.lite-managed-backup" && mv "$backup_dir" "$last" || exit 1
-    if [ -f "$last/old/.lite-managed-backup" ]; then rm -rf "$last/old"; fi
-)
-
 restore_upgrade_backup() {
     rm -f "$download_path"
-    service_ctl stop >/dev/null 2>&1 || return 1
-    if service_is_active; then return 1; fi
+    service_ctl stop >/dev/null 2>&1 || true
     restore_tmp="${BINARY_PATH}.restore.$$"
     if ! cp "$backup_path" "$restore_tmp"; then
         rm -f "$restore_tmp"
@@ -959,7 +889,7 @@ restore_upgrade_backup() {
         return 1
     fi
     service_ctl start || return 1
-    wait_for_lite_ready
+    wait_for_service_active
 }
 
 upgrade_lite() {
@@ -1024,12 +954,14 @@ upgrade_lite() {
         return 1
     fi
 
-    log_step "备份旧程序和本地 data 目录..."
-    backup_dir="$INSTALL_DIR/.lite-upgrade.$(date +%Y%m%d_%H%M%S).$$"
-    backup_path="$backup_dir/Lite"
-    if service_is_active || ! save_upgrade_files; then
+    log_step "备份当前二进制文件..."
+    backup_path="${BINARY_PATH}.backup.$(date +%Y%m%d_%H%M%S)"
+    if [ -e "$backup_path" ]; then
+        backup_path="${backup_path}.$$"
+    fi
+    if ! cp "$BINARY_PATH" "$backup_path"; then
         rm -f "$download_path"
-        log_error "未能停服或备份，升级已取消，请检查磁盘空间和目录权限"
+        log_error "备份当前二进制文件失败，升级已取消"
         if service_ctl start && wait_for_service_active; then
             ui_msgbox "错误" "备份当前版本失败，升级已取消并已重新启动原服务。"
         else
@@ -1079,12 +1011,13 @@ upgrade_lite() {
     fi
 
     log_step "重启 Lite 服务..."
-    if expected_build=$("$BINARY_PATH" version --json | lite_build_id) &&
-       service_ctl start && wait_for_lite_ready "$expected_build"; then
-        if keep_upgrade_files; then backup_dir="$INSTALL_DIR/.lite-previous"; fi
-        ui_msgbox "升级完成" "Lite 已连续三次通过 /ping 和版本检查。升级前备份：$backup_dir"
+    service_ctl start
+
+    if wait_for_service_active; then
+        rm -f "$backup_path"
+        ui_msgbox "升级完成" "Lite 升级成功 (通道: $CHANNEL)。后台一键更新已启用。"
     else
-        log_error "健康检查失败，恢复旧程序。数据备份位于 $backup_dir，未覆盖现有数据。"
+        log_error "新版本服务未能启动，正在从本次备份恢复"
         if restore_upgrade_backup; then
             ui_msgbox "错误" "新版本未能启动，已恢复并重新启动原版本。"
         else
@@ -1093,22 +1026,6 @@ upgrade_lite() {
         return 1
     fi
 }
-
-stop_and_confirm() (
-    service_ctl stop || exit 1
-    case "$(current_service_manager)" in
-        systemd)
-            state=$(systemctl show "$(service_unit)" -p ActiveState --value) || exit 1
-            case "$state" in inactive|failed) ;; *) exit 1 ;; esac
-            [ "$(systemctl show "$(service_unit)" -p MainPID --value)" = 0 ] || exit 1
-            ;;
-        procd)
-            if service_is_active; then exit 1; fi
-            ;;
-        *) exit 1 ;;
-    esac
-    exit 0
-)
 
 uninstall_lite() {
     log_step "卸载 Lite..."
@@ -1125,36 +1042,30 @@ uninstall_lite() {
 
     if service_available; then
         log_step "停止并禁用服务..."
-        stop_and_confirm || {
-            ui_msgbox "错误" "无法确认服务已停止，已取消卸载，保留程序和配置。"
-            return 1
-        }
+        service_ctl stop >/dev/null 2>&1 || true
         manager=$(current_service_manager)
         case "$manager" in
             systemd)
-                systemctl disable "$(service_unit)" || return 1
-                rm -f "$(systemd_unit_file)" || return 1
-                systemctl daemon-reload || return 1
+                systemctl disable "$(service_unit)" >/dev/null 2>&1 || true
+                rm -f "$(systemd_unit_file)"
+                systemctl daemon-reload
                 log_success "systemd 服务已删除"
                 ;;
             procd)
                 script=$(initd_script)
                 if [ -x "$script" ]; then
-                    "$script" disable || return 1
-                    rm -f "$script" || return 1
+                    "$script" disable >/dev/null 2>&1 || true
+                    rm -f "$script"
                 fi
                 rm -f "$(pid_file)"
                 log_success "procd 服务已删除"
                 ;;
         esac
-    else
-        log_error "无法确认服务已停止，已取消卸载。"
-        return 1
     fi
 
-    if lite_caddy_owned; then disable_lite_caddy || return 1; fi
+    if lite_caddy_owned; then disable_lite_caddy || log_error "请手动停用 lite-caddy"; fi
     log_step "删除二进制文件..."
-    rm -f "$BINARY_PATH" || return 1
+    rm -f "$BINARY_PATH"
     rmdir "$INSTALL_DIR" 2>/dev/null || log_info "数据目录 $INSTALL_DIR 不为空，未删除"
     log_success "Lite 二进制文件已删除"
     ui_msgbox "卸载完成" "Lite 卸载完成。\n\n数据文件保留在 $DATA_DIR"
@@ -1216,35 +1127,35 @@ show_logs() {
 restart_service() {
     if ! is_installed; then
         ui_msgbox "错误" "Lite 未安装。"
-        return 1
+        return
     fi
     if ! service_available; then
         ui_msgbox "错误" "未检测到 systemd 或 OpenWrt procd。无法重启服务。"
-        return 1
+        return
     fi
     log_step "重启 Lite 服务..."
-    if service_ctl restart && wait_for_service_active; then
+    service_ctl restart 2>/dev/null || {
+        service_ctl stop >/dev/null 2>&1 || true
+        service_ctl start
+    }
+    if wait_for_service_active; then
         ui_msgbox "成功" "服务重启成功。"
     else
         ui_msgbox "错误" "服务重启失败，请检查日志。"
-        return 1
     fi
 }
 
 stop_service() {
     if ! is_installed; then
         ui_msgbox "错误" "Lite 未安装。"
-        return 1
+        return
     fi
     if ! service_available; then
         ui_msgbox "错误" "未检测到 systemd 或 OpenWrt procd。无法停止服务。"
-        return 1
+        return
     fi
     log_step "停止 Lite 服务..."
-    if ! stop_and_confirm; then
-        ui_msgbox "错误" "无法确认 Lite 已停止，请检查服务状态。"
-        return 1
-    fi
+    service_ctl stop
     ui_msgbox "成功" "服务已停止。"
 }
 
@@ -1268,7 +1179,6 @@ main_menu() {
             exit 0
         fi
 
-        action_status=0
         case $choice in
             1) install_binary ;;
             2) upgrade_lite ;;
@@ -1283,11 +1193,11 @@ main_menu() {
                 tui_enabled && clear 2>/dev/null || true
                 exit 0
                 ;;
-            *) ui_msgbox "错误" "无效选项"; action_status=1 ;;
-        esac || action_status=$?
+            *) ui_msgbox "错误" "无效选项" ;;
+        esac
 
         if ! tui_enabled; then
-            return "$action_status"
+            break
         fi
     done
 }

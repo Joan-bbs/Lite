@@ -312,26 +312,3 @@ func TestMetricDownsampleIntervalCeilsToStandardInterval(t *testing.T) {
 		t.Fatalf("ranges beyond the standard table should ceil to whole days, got %s", got)
 	}
 }
-
-func TestPublicLiveWindow(t *testing.T) {
-	no := false
-	p := publicMetricQueryParams{EntityID: "node", Hours: 5.0 / 60, Downsample: &no}
-	keys := []string{"ping.latency_ms", "ping.loss"}
-	ids := []string{"node"}
-	if !publicLiveWindow(p, keys, ids) || !publicLiveWindow(p, []string{"cpu.usage"}, ids) {
-		t.Fatal("expected live dashboard samples")
-	}
-	if publicLiveWindow(p, keys, []string{"node", "other"}) || publicLiveWindow(p, []string{"unknown"}, ids) {
-		t.Fatal("live exception must stay limited to the dashboard")
-	}
-	now := time.Now()
-	p.End = &now
-	if publicLiveWindow(p, keys, ids) {
-		t.Fatal("historical range must remain aggregated")
-	}
-	p.End = nil
-	p.Hours = 1
-	if publicLiveWindow(p, keys, ids) {
-		t.Fatal("long window must remain aggregated")
-	}
-}
