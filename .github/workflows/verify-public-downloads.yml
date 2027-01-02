@@ -68,7 +68,7 @@ jobs:
             cmp "${spec#*:}.json" latest.json
             echo "$spec verified"
           done
-      - name: Upgrade temporary Lite 2.4.2 instance and verify public query behavior
+      - name: Upgrade temporary Lite 2.4.3 instance and verify public query behavior
         shell: bash
         run: |
           set -e
@@ -80,9 +80,10 @@ jobs:
           DATA_DIR=$work
           ENV_FILE=$work/lite.env
           BINARY_PATH=$work/Lite
-          LISTEN_PORT=27777
-          base=http://127.0.0.1:$LISTEN_PORT
-          touch unit
+          actual_port=38080
+          base=http://127.0.0.1:$actual_port
+          echo 'LISTEN_PORT=28888' > "$ENV_FILE"
+          echo "ExecStart=$BINARY_PATH server -l 127.0.0.1:$actual_port" > unit
           current_service_manager() { echo systemd; }
           systemd_unit_file() { echo "$work/unit"; }
           systemctl() { :; }
@@ -90,13 +91,14 @@ jobs:
           service_is_active() { [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; }
           service_ctl() {
               case "$1" in
-                  start) "$BINARY_PATH" server -l "127.0.0.1:$LISTEN_PORT" >>server.log 2>&1 & pid=$! ;;
+                  start) "$BINARY_PATH" server -l "127.0.0.1:$actual_port" >>server.log 2>&1 & pid=$! ;;
                   stop) if service_is_active; then kill "$pid"; wait "$pid" || true; fi; pid= ;;
               esac
           }
+          test "$(read_listen_port)" = "$actual_port"
           trap 'service_ctl stop' EXIT
-          curl -fsSL --retry 3 https://github.com/Joan-bbs/Lite/releases/download/2.4.2/Lite-linux-amd64 -o Lite
-          echo "565b72346583e01b05365179e96f77281e77861c9af3a3402ed6198c394246c3  Lite" | sha256sum -c -
+          curl -fsSL --retry 3 https://github.com/Joan-bbs/Lite/releases/download/2.4.3/Lite-linux-amd64 -o Lite
+          echo "2e3e16cbbebfeba4a33fa01791410488a6b46fff1101c3969c3420a5535dd9f3  Lite" | sha256sum -c -
           chmod +x Lite
           service_ctl start
           curl --retry 12 --retry-delay 2 --retry-all-errors -fsS "$base/api/install/status" -o status.json
