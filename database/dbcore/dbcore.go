@@ -2,6 +2,7 @@ package dbcore
 
 import (
 	"archive/zip"
+	"context"
 	"database/sql"
 	"encoding/json"
 	"errors"

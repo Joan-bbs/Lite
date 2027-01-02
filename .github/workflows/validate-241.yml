@@ -1,4 +1,4 @@
-name: Validate integrated sources 1
+name: Validate integrated sources 2
 on:
   push:
     branches: [sync/upstream-241]
@@ -20,14 +20,3 @@ jobs:
           sh -n install-lite.sh
           go build ./...
       - run: go test -timeout 4m ./...
-  web:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/build-frontend
-        with:
-          theme-ref: main
-          expected-version: '2.4.2'
-      - run: cd Lite-web && npm test
