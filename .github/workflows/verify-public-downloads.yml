@@ -68,7 +68,7 @@ jobs:
             cmp "${spec#*:}.json" latest.json
             echo "$spec verified"
           done
-      - name: Upgrade temporary Lite 2.4.4 instance and verify public query behavior
+      - name: Upgrade temporary Lite 2.4.5 instance and verify public query behavior
         shell: bash
         run: |
           set -e
@@ -97,8 +97,8 @@ jobs:
           }
           test "$(read_listen_port)" = "$actual_port"
           trap 'service_ctl stop' EXIT
-          curl -fsSL --retry 3 https://github.com/Joan-bbs/Lite/releases/download/2.4.4/Lite-linux-amd64 -o Lite
-          echo "2272fe68f56b332a04b60e6798aa87ce6af9d7bea4823a68317c1cd8a52263fa  Lite" | sha256sum -c -
+          curl -fsSL --retry 3 https://github.com/Joan-bbs/Lite/releases/download/2.4.5/Lite-linux-amd64 -o Lite
+          echo "7a61cfcc9dc86e5af48d38febaa77405e6e37268ac273b406c67f96467bb2ee7  Lite" | sha256sum -c -
           chmod +x Lite
           service_ctl start
           curl --retry 12 --retry-delay 2 --retry-all-errors -fsS "$base/api/install/status" -o status.json
